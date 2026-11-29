@@ -353,6 +353,10 @@ NO1_AFTER_OTHER_RUN_LOGIT = -0.2
 # every goalie of 2021-26 night-2 team-nights, opponents passed: Brier -1.09%, leave-one-season-out -0.95%, 4 of 5 seasons
 # better and 2024-25 flat (0.88 was worse in 2023-25)
 NIGHT2_CAP = 0.90
+# the next game is night 2 and the favourite is the goalie who rested on night 1: cap NIGHT2_CAP_RESTED instead (handoff 958).
+# At 0.90 the night-1 starter never showed under 0.10 (live 6 AM: 2.36 starts for Friday's 24, 1 went again). 2023-26 replay
+# with B2B_NIGHT2_MONTH, non-pulled: Brier Oct-Nov -3.3%, Dec-Apr -0.8%, 5 of 6 season-bands better (0.97 close, 0.99 worse)
+NIGHT2_CAP_RESTED = 0.95
 # any game Daily Faceoff hasn't tagged him Confirmed or Likely for (no pick, a plain pick of him, a pick of his partner): his
 # start chance at most this, the cut to the team's other goalies in proportion (handoff 944, findings 4960: Nov 1-19 live
 # untagged .75+ calls 383.2 shown vs 354 started, tagged 168.6 vs 170; Brier sums improve at the day-ahead, 6 AM, 9 AM and
@@ -412,6 +416,10 @@ def last_six_cut(seq):
 # with every rostered goalie, n=125, better in 5 of 5 seasons): an extra shift on his share after the split. The streak shift
 # already fits there (68% against 63%, and a larger one scores worse) (findings 213, handoff 105)
 EARLY_GAMES, B2B_NIGHT2_NO1_EARLY = 10, -1.0
+# night 2 of a back-to-back before Daily Faceoff news: the night-1 starter's logit by month (handoff 958, findings 5233-5247).
+# Teams have nearly stopped going back to him (2023-26: 3.6% Oct-Nov, 7.7% Dec-Apr; this season 1 of 113); not after a pull,
+# and not once Daily Faceoff names a Likely goalie or a pick other than him (its 6 AM carry-over of last night's starter is no news)
+B2B_NIGHT2_MONTH = {10: -1.0, 11: -1.0, 12: -0.3, 1: -0.3, 2: -0.3, 3: -0.3, 4: -0.3}
 WIN_LOGIT, LOSS_LOGIT = 0.25, -0.2  # next-game start logit after any other win, or loss in regulation or OT (findings 133)
 LOSS_34_LOGIT_2 = -0.2  # ... and a 3-4 goal loss also lowers his game after next (handoff 625; bad starts keep theirs)
 LOSS_LOGITS = {3: -0.35, 4: -0.65}  # ... graded by goals against when the loss wasn't a bad start: 3 or 4 against cut deeper (findings 225)
@@ -3487,6 +3495,14 @@ def goalie_starts(model, team, goalies, starts_by_team, prev_starts, game_dates,
             was = p[seq[-1]]
             now = 1 / (1 + math.exp(-(math.log(was / (1 - was)) + early)))
             p = {gid: now if gid == seq[-1] else v * (1 - now) / (1 - was) for gid, v in p.items()}
+        month = B2B_NIGHT2_MONTH.get(day.month, 0.0) if ahead == 0 and gap == 1 and seq else 0.0
+        if month and (shift_gid == seq[-1] and isinstance(shifts, PulledShift) or (likely_dfo or {}).get(d) is not None
+                      or pick_today not in (None, seq[-1])):
+            month = 0.0
+        if month and 0 < p.get(seq[-1], 0) < 1:
+            was = p[seq[-1]]
+            now = 1 / (1 + math.exp(-(math.log(was / (1 - was)) + month)))
+            p = {gid: now if gid == seq[-1] else v * (1 - now) / (1 - was) for gid, v in p.items()}
         ahead += 1
         prev_day, prev_d = prev_d, day
         q = p
@@ -3522,10 +3538,11 @@ def goalie_starts(model, team, goalies, starts_by_team, prev_starts, game_dates,
             q = pin(q, pick_today, TAGGED_PICK_FLOOR)
         fav = max(q, key=q.get) if q else None
         picked = dfo_pick[0] if dfo_pick and d == today.isoformat() else None  # DFO's unconfirmed pick isn't capped (910)
-        if night2 and fav is not None and q[fav] > NIGHT2_CAP and fav not in ((likely_dfo or {}).get(d), picked) \
+        cap = NIGHT2_CAP_RESTED if ahead == 1 and gap == 1 and seq and fav != seq[-1] else NIGHT2_CAP
+        if night2 and fav is not None and q[fav] > cap and fav not in ((likely_dfo or {}).get(d), picked) \
                 and len(q) > 1:  # handoff 833
             rest = sum(v for gid, v in q.items() if gid != fav)
-            q = {gid: NIGHT2_CAP if gid == fav else (v / rest * (1 - NIGHT2_CAP) if rest else (1 - NIGHT2_CAP) / (len(q) - 1))
+            q = {gid: cap if gid == fav else (v / rest * (1 - cap) if rest else (1 - cap) / (len(q) - 1))
                  for gid, v in q.items()}
         lk = (likely_dfo or {}).get(d)
         k = ahead - 1  # this game's index among the team's games still to play
