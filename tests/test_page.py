@@ -326,7 +326,9 @@ def _now_et():
 
 
 def _mine(d, team, pos=None):
-    return [p for p in d["players"] if str(p.get("team_id")) == str(team["id"]) and (pos is None or (p["pos"] == "G") == (pos == "G"))]
+    """The team's roster as the page reads it: an ESPN pending drop already left (index.html's roster filter)."""
+    return [p for p in d["players"] if str(p.get("team_id")) == str(team["id"]) and not p.get("pending_drop")
+            and (pos is None or (p["pos"] == "G") == (pos == "G"))]
 
 
 def test_week_ties_sort_by_keep_value(browser, server, data):
