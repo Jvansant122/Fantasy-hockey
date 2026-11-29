@@ -1020,7 +1020,7 @@ def test_second_night_of_a_back_to_back(monkeypatch):
     """Night 2: the no. 1 who played night 1 rests more, a backup who played night 1 goes again more (findings 200)."""
     monkeypatch.setattr(rating, "UNTAGGED_START_CAP", 1.0)  # the untagged-goalie cap (944) has its own test
     monkeypatch.setattr(rating, "UNTAGGED_ONE_DAY_OFF_CAP", 1.0)
-    monkeypatch.setattr(rating, "NIGHT2_CAP", 1.0)  # these rules, before handoff 833's cap
+    monkeypatch.setattr(rating, "NIGHT2_CAP", 1.0); monkeypatch.setattr(rating, "NIGHT2_CAP_RESTED", 1.0)  # these rules, before handoff 833's cap
     model = rating.Model()
 
     def p(last_gid, shifts):
@@ -1365,7 +1365,7 @@ def test_back_to_back_no1_early_in_the_season(monkeypatch):
     """Through a team's 10th game the no. 1 on night 2 gets an extra shift after the split; from the 11th, none (findings 213)."""
     monkeypatch.setattr(rating, "UNTAGGED_START_CAP", 1.0)  # the untagged-goalie cap (944) has its own test
     monkeypatch.setattr(rating, "UNTAGGED_ONE_DAY_OFF_CAP", 1.0)
-    monkeypatch.setattr(rating, "NIGHT2_CAP", 1.0)  # these rules, before handoff 833's cap
+    monkeypatch.setattr(rating, "NIGHT2_CAP", 1.0); monkeypatch.setattr(rating, "NIGHT2_CAP_RESTED", 1.0)  # these rules, before handoff 833's cap
     model = rating.Model()
 
     def p(n_games, early):
@@ -1591,7 +1591,7 @@ def test_back_to_back_no1_counts_only_goalies_still_here(monkeypatch):
     """Night 2: the no. 1 is the most-used of the goalies still on the team, not a departed one (findings 234)."""
     monkeypatch.setattr(rating, "UNTAGGED_START_CAP", 1.0)  # the untagged-goalie cap (944) has its own test
     monkeypatch.setattr(rating, "UNTAGGED_ONE_DAY_OFF_CAP", 1.0)
-    monkeypatch.setattr(rating, "NIGHT2_CAP", 1.0)  # these rules, before handoff 833's cap
+    monkeypatch.setattr(rating, "NIGHT2_CAP", 1.0); monkeypatch.setattr(rating, "NIGHT2_CAP_RESTED", 1.0)  # these rules, before handoff 833's cap
     model = rating.Model()
     seq = [9] * 12 + [2, 1, 2, 2]  # 9 was traded away; 2 is the no. 1 now and started night 1
     hist = [((date(2026, 10, 1) + timedelta(days=2 * i)).isoformat(), g) for i, g in enumerate(seq)]
@@ -3914,7 +3914,7 @@ def test_rested_no1_lift_on_night_two_after_a_backup_start(monkeypatch):
     (team sum kept; re-sized to -0.1 by handoff 832); the later game, a no. 1 start yesterday, a day off between, and a Confirmed backup don't move."""
     monkeypatch.setattr(rating, "UNTAGGED_START_CAP", 1.0)  # the untagged-goalie cap (944) has its own test
     monkeypatch.setattr(rating, "UNTAGGED_ONE_DAY_OFF_CAP", 1.0)
-    monkeypatch.setattr(rating, "NIGHT2_CAP", 1.0)  # these rules, before handoff 833's cap
+    monkeypatch.setattr(rating, "NIGHT2_CAP", 1.0); monkeypatch.setattr(rating, "NIGHT2_CAP_RESTED", 1.0)  # these rules, before handoff 833's cap
     import math
     lo = lambda v: math.log(v / (1 - v))
     def nights(lift, last, last_day="2026-10-21", **kw):
@@ -3967,6 +3967,7 @@ def test_night_2_favourite_capped_until_daily_faceoff_says(monkeypatch):
     assert 0.5 < cap < 1
     def night(c, last_day="2026-10-21", **kw):
         monkeypatch.setattr(rating, "NIGHT2_CAP", c)
+        monkeypatch.setattr(rating, "NIGHT2_CAP_RESTED", c)  # the rested no. 1 here; 958's own cap has its own test
         hist = [(f"2026-10-{i + 1:02d}", g) for i, g in enumerate([1] * 18)] + [(last_day, 2)]
         out = {}
         rating.goalie_starts(rating.Model(), "TOR", [1, 2, 3], {"TOR": hist}, {1: 60, 2: 20, 3: 2}, ["2026-10-22"],
@@ -3985,6 +3986,43 @@ def test_night_2_favourite_capped_until_daily_faceoff_says(monkeypatch):
     assert night(cap, "2026-10-20")[1] == pytest.approx(night(1.0, "2026-10-20")[1])  # a day off: not night 2
 
 
+@pytest.mark.usefixtures("whole_goalie_nights")
+def test_night_1_starter_rarely_shown_going_again_before_daily_faceoff(monkeypatch):
+    """Handoff 958: night 2 of a back-to-back, no Daily Faceoff news: the night-1 starter's logit moves by B2B_NIGHT2_MONTH
+    (more in Oct-Nov than later) and his rested partner is capped at NIGHT2_CAP_RESTED, not NIGHT2_CAP; not after a pull,
+    and not once Daily Faceoff names a Likely goalie or another pick."""
+    monkeypatch.setattr(rating, "UNTAGGED_START_CAP", 1.0)  # 944's cap has its own test
+    monkeypatch.setattr(rating, "UNTAGGED_ONE_DAY_OFF_CAP", 1.0)
+    month = rating.B2B_NIGHT2_MONTH
+    cap_r = rating.NIGHT2_CAP_RESTED
+    assert month[11] < month[1] < 0 and rating.NIGHT2_CAP < cap_r < 1
+    model = rating.Model()
+
+    def night(day, shift=True, last=None, **kw):
+        if not shift:
+            monkeypatch.setattr(rating, "B2B_NIGHT2_MONTH", {})
+            monkeypatch.setattr(rating, "NIGHT2_CAP_RESTED", rating.NIGHT2_CAP)
+        d0 = date.fromisoformat(day)
+        hist = [((d0 - timedelta(days=2 * (30 - i))).isoformat(), g) for i, g in enumerate([1, 1, 2] * 10)]
+        hist.append(((d0 - timedelta(days=1)).isoformat(), 1))
+        out = {}
+        rating.goalie_starts(model, "TOR", [1, 2], {"TOR": hist}, {1: 55, 2: 25}, [day], d0, today_p=out,
+                             last_start=(1, last) if last else None, **kw)
+        monkeypatch.setattr(rating, "B2B_NIGHT2_MONTH", month)
+        monkeypatch.setattr(rating, "NIGHT2_CAP_RESTED", cap_r)
+        return out
+    for day in ("2026-11-20", "2027-01-20"):
+        before, after = night(day, shift=False), night(day)
+        assert before[1] >= 1 - rating.NIGHT2_CAP - 1e-9  # the old floor: the 0.90 cap on his partner
+        assert after[1] < before[1] - 0.03 and after[2] <= cap_r + 1e-9
+        assert sum(after.values()) == pytest.approx(sum(before.values()))
+    assert night("2026-11-20")[1] < night("2027-01-20")[1]  # Oct-Nov repeats rarer
+    pulled = rating.last_start_shift({"ga": 4, "toi": 1800, "wins": 0, "losses": 1, "otl": 0})
+    assert night("2026-11-20", last=pulled)[1] > night("2026-11-20")[1]  # a pull leaves the month shift off
+    assert night("2026-11-20", likely_dfo={"2026-11-20": 2})[2] > cap_r  # DFO's Likely: neither rule
+    assert night("2026-11-20", dfo_pick=(1, 1.65))[1] > night("2026-11-20")[1]  # DFO picks him: no month shift
+
+
 def test_pulled_starter_cut_less_than_a_full_bad_game(monkeypatch):
     """Handoff 834: a pull (under 45 minutes, 3+ against) gets PULLED_NEXT_LOGIT next game when rested and PULLED_NIGHT2_LOGIT
     on night 2, not BAD_START_LOGIT; a full game with 5+ against keeps BAD_START_LOGIT."""
@@ -3998,7 +4036,8 @@ def test_pulled_starter_cut_less_than_a_full_bad_game(monkeypatch):
     def run(shift, last_day, r=rested, n=n2):
         monkeypatch.setattr(rating, "PULLED_NEXT_LOGIT", r)
         monkeypatch.setattr(rating, "PULLED_NIGHT2_LOGIT", n)
-        monkeypatch.setattr(rating, "NIGHT2_CAP", 1.0)
+        monkeypatch.setattr(rating, "B2B_NIGHT2_MONTH", {})  # 958 skips pulled starters on purpose; it has its own test
+        monkeypatch.setattr(rating, "NIGHT2_CAP", 1.0); monkeypatch.setattr(rating, "NIGHT2_CAP_RESTED", 1.0)
         hist = [(f"2026-10-{i + 1:02d}", g) for i, g in enumerate([1, 1, 2, 1, 1, 2, 1, 1, 2, 1, 1])] + [(last_day, 1)]
         out = {}
         rating.goalie_starts(model, "TOR", [1, 2], {"TOR": hist}, {1: 50, 2: 32}, ["2026-10-22", "2026-10-24"],
