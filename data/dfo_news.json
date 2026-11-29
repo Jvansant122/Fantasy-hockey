@@ -1,5 +1,5 @@
 {
-"fetched": "2026-11-29T03:46Z",
+"fetched": "2026-11-29T11:11Z",
 "general": {
 "8475455": {
 "cat": "Suspension",
@@ -1668,21 +1668,15 @@
 "ts": "2026-11-14T19:10:12"
 },
 "8478449": {
-"day": "monday",
-"days": [
-"monday",
-"tuesday"
-],
-"exp_ret": true,
+"day": "saturday",
 "indefinite": false,
+"left": true,
 "nf": [
-"out",
-"ret"
+"out"
 ],
 "season": false,
 "surgery": false,
-"tl": 2.2,
-"ts": "2026-10-19T17:05:55"
+"ts": "2026-11-29T03:57:10"
 },
 "8478450": {
 "day": "tuesday",
@@ -3191,6 +3185,15 @@
 "surgery": false,
 "ts": "2026-10-15T14:29:25"
 },
+"8482259": {
+"day": "saturday",
+"indefinite": false,
+"left": true,
+"nf": [],
+"season": false,
+"surgery": false,
+"ts": "2026-11-29T05:50:40"
+},
 "8482445": {
 "gp": true,
 "indefinite": false,
@@ -3954,6 +3957,17 @@
 "season": false,
 "surgery": false,
 "ts": "2026-11-24T15:57:01"
+},
+"8484800": {
+"day": "saturday",
+"indefinite": false,
+"left": true,
+"nf": [
+"out"
+],
+"season": false,
+"surgery": false,
+"ts": "2026-11-29T05:44:22"
 },
 "8484801": {
 "day": "saturday",
@@ -7786,6 +7800,13 @@
 ],
 "tl": 2.2,
 "ts": "2026-10-19T17:05:55"
+},
+{
+"cat": "inj",
+"f": [
+"out"
+],
+"ts": "2026-11-29T03:57:10"
 }
 ],
 "8478450": [
@@ -11333,6 +11354,13 @@
 "ts": "2026-10-15T14:29:25"
 }
 ],
+"8482259": [
+{
+"cat": "inj",
+"f": [],
+"ts": "2026-11-29T05:50:40"
+}
+],
 "8482445": [
 {
 "cat": "inj",
@@ -13572,6 +13600,15 @@
 "ret"
 ],
 "ts": "2026-11-24T15:57:01"
+}
+],
+"8484800": [
+{
+"cat": "inj",
+"f": [
+"out"
+],
+"ts": "2026-11-29T05:44:22"
 }
 ],
 "8484821": [
