@@ -797,6 +797,7 @@ def test_morning_unconfirmed_goalie_pickup_says_wait(browser, server, data):  # 
         return g["name"], "\n".join(out)
     name, morning = text(10, "Unconfirmed")
     assert name in morning
-    assert "hasn't confirmed him for tonight yet" in morning
+    assert "hasn't confirmed him for tonight yet" in morning and "about 1 in 9" in morning
+    assert "about half of these early-morning picks" in text(6, "Unconfirmed")[1]  # the 6 AM run (handoff 963)
     assert "hasn't confirmed him" not in text(13, "Unconfirmed")[1]  # the 12:40 PM run: DFO's pick has settled
     assert "hasn't confirmed him" not in text(10, "Confirmed")[1]
