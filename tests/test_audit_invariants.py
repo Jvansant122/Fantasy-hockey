@@ -769,3 +769,34 @@ def test_no_drop_adds_stay_within_the_open_roster_spots(browser, server, data): 
     ctx.close()
     assert streamed_free, "no team was offered tonight's stream into an open spot"
     assert not bad, bad[:4]
+
+
+def test_morning_unconfirmed_goalie_pickup_says_wait(browser, server, data):  # noqa: F811
+    """Handoff 962: a card naming a free-agent goalie Daily Faceoff picks for tonight without a Confirmed or Likely tag, on
+    a run before noon ET, says to wait for the confirmation; not on a midday run, and not for a Confirmed pick."""
+    if not data.get("rated"):
+        pytest.skip("needs rated data")
+
+    def text(run_hour, status):
+        d, tonight = _thursday(data, run_hour)
+        g = next((p for p in d["players"] if p["pos"] == "G" and p["owner"] == "freeagent" and p.get("cr_matched")
+                  and tonight in (p.get("nights") or [])), None)
+        if g is None:
+            pytest.skip("no free-agent goalie plays tonight")
+        g.update(injury=None, games_left=max(g["games_left"], 1), today_start=d["first_start"])
+        g["cr_why"]["tonight"] = {"starting": True, "status": status, "odds": 4.8}
+        g["cr_season"] = (g.get("cr_season") or 0) + 5.0  # worth adding, so the goalie cards name him
+        g["cr"] = (g.get("cr") or 0) + 5.0
+        ctx, page, errors = open_page(browser, server, data=d, clock=_et(15, run_hour, 20))
+        out = []
+        for t in d["teams"]:
+            page.select_option("#team", str(t["id"]))
+            out.append(page.evaluate("() => document.querySelector('#upgrades').innerText"))
+        assert errors == []
+        ctx.close()
+        return g["name"], "\n".join(out)
+    name, morning = text(10, "Unconfirmed")
+    assert name in morning
+    assert "hasn't confirmed him for tonight yet" in morning
+    assert "hasn't confirmed him" not in text(13, "Unconfirmed")[1]  # the 12:40 PM run: DFO's pick has settled
+    assert "hasn't confirmed him" not in text(10, "Confirmed")[1]

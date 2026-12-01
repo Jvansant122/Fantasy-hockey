@@ -450,6 +450,13 @@ function keep(p) { return state.data.rated && !state.data.final_matchup ? p.cr +
 // Daily Faceoff's tonight news shows only for today's data and a team that plays tonight: overnight data's "tonight" was
 // yesterday, and a waiver goalie can keep a tag for a night his team doesn't play (handoff 419)
 const dfoTonight = p => !!p.cr_why?.tonight && !started(p) && !stale(state.data) && p.nights.includes(state.data.nights.find(n => !n.past)?.sp);
+// a free-agent goalie Daily Faceoff picks for tonight without a Confirmed or Likely tag, on a run before noon ET: wait for the
+// confirmation (handoff 962, findings 5313: 13 of 117 such morning picks were replaced by the 12:40 PM run and none of them
+// started; rivals took 1 of 117 before midday)
+const waitConfirm = p => p.pos === "G" && p.owner === "freeagent" && dfoTonight(p) && !!p.cr_why.tonight.starting
+  && !["Confirmed", "Likely"].includes(p.cr_why.tonight.status) && !!state.data.updated_utc
+  && etParts(state.data.updated_utc)[1] < 12 * 60 && etParts(state.data.updated_utc)[0] === etParts(Date.now())[0];
+const waitTxt = p => waitConfirm(p) ? '<span class="sub"> · Daily Faceoff hasn\'t confirmed him for tonight yet: wait for it (about 1 in 9 morning picks change by midday, and rivals rarely add these goalies before then)</span>' : "";
 const startsTonight = p => p.cr_why?.tonight?.status === "Confirmed" ? !!p.cr_why.tonight.starting
   : ((started(p) ? p.cr_why?.p_today_pre : p.cr_why?.p_today) ?? 0) > 0.5;
 // a goalie fills a G slot on a night by his chance to start it, not just because his team plays (findings 236):
@@ -1129,8 +1136,8 @@ function renderUpgrades() {
     // an open roster spot takes the first adds with no drop (findings 231); the ranking stays the same
     if (best.length) cards.push(`<div class="upg"><b>Best ${best.length === 1 ? "move" : `${best.length} moves`}</b> <span class="drop">· largest ${noMoves ? "Season-rating" : "keep-value"} gains over your weakest player at the same position${best.some(m => nextGames(m.fa) != null) ? `, counting next week's games, since ${lastCall ? "tonight's adds play from Monday" : "this week's adds stay on your roster into next week"}` : ""}.</span>${expire ? `<div class="sub warn">${esc(expire)}</div>` : ""}
       ${best.map((m, i) => i < bestFree
-        ? `<div>Add ${esc(m.fa.name)}${wvTag(m.fa)} <span class="sub">${esc(m.fa.team)} ${esc(posTxt(m.fa))}${nextGames(m.fa) != null ? ` · ${nextGames(m.fa)} game${nextGames(m.fa) === 1 ? "" : "s"} next week` : ""} (open roster spot, no drop needed)</span> <span class="up">${gainTxt(m.gain)}</span></div>`
-        : `<div>${esc(m.fa.name)}${wvTag(m.fa)} <span class="sub">${esc(m.fa.team)} ${esc(posTxt(m.fa))}${nextGames(m.fa) != null ? ` · ${nextGames(m.fa)} game${nextGames(m.fa) === 1 ? "" : "s"} next week` : ""} for ${esc(m.worst.name)}</span> <span class="up">${gainTxt(m.gain)}</span>${!noMoves && d.rated && !d.final_matchup ? `<span class="sub"> (${score(m.fa) - score(m.worst) >= 0 ? "+" : "−"}${fmt(Math.abs(score(m.fa) - score(m.worst)))} this week)</span>` : ""}${chips.has(m.worst.id) ? '<span class="sub"> · try trading him first (Trade ideas)</span>' : ""}</div>`).join("")}</div>`);
+        ? `<div>Add ${esc(m.fa.name)}${wvTag(m.fa)} <span class="sub">${esc(m.fa.team)} ${esc(posTxt(m.fa))}${nextGames(m.fa) != null ? ` · ${nextGames(m.fa)} game${nextGames(m.fa) === 1 ? "" : "s"} next week` : ""} (open roster spot, no drop needed)</span> <span class="up">${gainTxt(m.gain)}</span>${waitTxt(m.fa)}</div>`
+        : `<div>${esc(m.fa.name)}${wvTag(m.fa)} <span class="sub">${esc(m.fa.team)} ${esc(posTxt(m.fa))}${nextGames(m.fa) != null ? ` · ${nextGames(m.fa)} game${nextGames(m.fa) === 1 ? "" : "s"} next week` : ""} for ${esc(m.worst.name)}</span> <span class="up">${gainTxt(m.gain)}</span>${!noMoves && d.rated && !d.final_matchup ? `<span class="sub"> (${score(m.fa) - score(m.worst) >= 0 ? "+" : "−"}${fmt(Math.abs(score(m.fa) - score(m.worst)))} this week)</span>` : ""}${chips.has(m.worst.id) ? '<span class="sub"> · try trading him first (Trade ideas)</span>' : ""}${waitTxt(m.fa)}</div>`).join("")}</div>`);
   }
   const nSwap = cards.length;
   // keep value next to each gain, goalies too; in the final it equals Week, so it's left out (findings 233)
@@ -1144,7 +1151,7 @@ function renderUpgrades() {
     const better = fas.filter(p => group(p) === g && addVal(p) > addVal(worst) + 0.5).sort((a, b) => addVal(b) - addVal(a)).slice(0, 3);
     if (!better.length) continue;
     cards.push(`<div class="upg"><b>${names[g]}</b> <span class="drop">· your weakest: ${esc(worst.name)} ${fmt(score(worst))} this week${kv(worst)}${noMoves ? `, Season ${fmt(worst.cr_season)}` : ""}.</span>
-      ${better.map(p => `<div>${esc(p.name)}${wvTag(p)} <span class="sub">${esc(p.team)} ${esc(posTxt(p))} · ${gmTxt(p.games_left)} (${openLeft(p)} on open nights)</span> <span class="up">${noMoves ? `Season ${fmt(p.cr_season)}` : `${fmt(score(p))} pts this week${kv(p)}`}, ${gainTxt(addVal(p) - addVal(worst))} over ${esc(worst.name)}</span></div>`).join("")}</div>`);
+      ${better.map(p => `<div>${esc(p.name)}${wvTag(p)} <span class="sub">${esc(p.team)} ${esc(posTxt(p))} · ${gmTxt(p.games_left)} (${openLeft(p)} on open nights)</span> <span class="up">${noMoves ? `Season ${fmt(p.cr_season)}` : `${fmt(score(p))} pts this week${kv(p)}`}, ${gainTxt(addVal(p) - addVal(worst))} over ${esc(worst.name)}</span>${waitTxt(p)}</div>`).join("")}</div>`);
   }
   if (cards.length === nSwap && !seasonDone) cards.push('<div class="empty">No free agent beats your team\'s weakest healthy player in any group right now.</div>');
   // the best free agent at his position, by the cards' own measure (findings 68, 233), one the other cards don't already add,
