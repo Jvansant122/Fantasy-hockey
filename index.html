@@ -456,7 +456,8 @@ const dfoTonight = p => !!p.cr_why?.tonight && !started(p) && !stale(state.data)
 const waitConfirm = p => p.pos === "G" && p.owner === "freeagent" && dfoTonight(p) && !!p.cr_why.tonight.starting
   && !["Confirmed", "Likely"].includes(p.cr_why.tonight.status) && !!state.data.updated_utc
   && etParts(state.data.updated_utc)[1] < 12 * 60 && etParts(state.data.updated_utc)[0] === etParts(Date.now())[0];
-const waitTxt = p => waitConfirm(p) ? '<span class="sub"> · Daily Faceoff hasn\'t confirmed him for tonight yet: wait for it (about 1 in 9 morning picks change by midday, and rivals rarely add these goalies before then)</span>' : "";
+// before 8 AM ET about half of these free agents' picks change by midday, from 8 AM about 1 in 9 (handoff 963, findings 5314)
+const waitTxt = p => waitConfirm(p) ? `<span class="sub"> · Daily Faceoff hasn't confirmed him for tonight yet: wait for it (${etParts(state.data.updated_utc)[1] < 8 * 60 ? "about half of these early-morning picks" : "about 1 in 9 morning picks"} change by midday, and rivals rarely add these goalies before then)</span>` : "";
 const startsTonight = p => p.cr_why?.tonight?.status === "Confirmed" ? !!p.cr_why.tonight.starting
   : ((started(p) ? p.cr_why?.p_today_pre : p.cr_why?.p_today) ?? 0) > 0.5;
 // a goalie fills a G slot on a night by his chance to start it, not just because his team plays (findings 236):
