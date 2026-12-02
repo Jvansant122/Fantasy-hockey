@@ -168,6 +168,10 @@ OUT_TODAY_CAP = 0.03
 # a regular (dressed his team's last game, no ESPN status) whom Daily Faceoff's fresh lines leave out of tonight's game: dressed
 # 4 of 45 live, Oct 8-15 (findings 509 (5), handoff 696); tonight's game only
 DFO_ABSENT_TODAY_CAP = 0.15
+# ... on a run before REG_NEXT_SAME_DAY_UTC, lines with no named source, a regular the model has at DFO_ABSENT_MORNING_MIN+:
+# at most DFO_ABSENT_MORNING_CAP instead (handoff 964, findings 5323-5324). Main's 6 AM runs Oct 19-Nov 19, regulars shown
+# .85+ the evening before and capped at .15: 19 dressed 7 (37%); Brier .280 -> .233 at .35 (.239 at .45); midday unchanged
+DFO_ABSENT_MORNING_CAP, DFO_ABSENT_MORNING_MIN = 0.35, 0.85
 # ... also for a healthy scratch (sat his team's last game, no ESPN status) left out of the day's lines (a run at or after
 # REG_NEXT_SAME_DAY_UTC) when a reporter or DFO Projections posted them, not a "Last Game" copy: 12:40 runs Nov 1-19, 35 shown
 # over the cap, 12.9 shown vs 2 dressed, Brier sum 5.255 -> 2.188, both halves; the same group under Last Game copies was
@@ -4768,9 +4772,12 @@ def add_ratings(players, espn_season, today, monday, starters=(), odds=None, inj
                 # ... a regular left out of a reporter's lines on a morning run is halved below instead (952)
                 or (same_day and named_src))  # 942
             dfo_in = p.get("dfo_out") is False and bool(gl) and bool(tg) and not sat_last and not p.get("injury")  # handoff 721
+            # a morning run, lines with no named source leaving out a regular the model has at .85+: DFO_ABSENT_MORNING_CAP (964)
+            absent_cap = DFO_ABSENT_MORNING_CAP if dfo_absent and not sat_last and not same_day and not named_src \
+                and per_game and per_game[0] >= DFO_ABSENT_MORNING_MIN else DFO_ABSENT_TODAY_CAP
             if dfo_absent and per_game and \
                     ((p.get("today_start") and not game_started(p)) if not skip else (wk_dates[0] == today.isoformat() and tonight_ahead)):
-                per_game[0] = min(per_game[0], DFO_ABSENT_TODAY_CAP)
+                per_game[0] = min(per_game[0], absent_cap)
                 dress_next = per_game[0]
             # handoff 932: IR, out of Daily Faceoff's lines for a game today, the day's lines in
             # ... no game of his own this season counts too (handoff 934, findings 4674: 111 rows shown 6.43, 1 dressed)
@@ -4947,7 +4954,7 @@ def add_ratings(players, espn_season, today, monday, starters=(), odds=None, inj
                 and not skip and p.get("owner") != "waivers":
                     caps[0] = min(caps[0], OUT_TODAY_CAP)
                 if dfo_absent and p.get("today_start") and not game_started(p) and not skip:
-                    caps[0] = min(caps[0], DFO_ABSENT_TODAY_CAP)
+                    caps[0] = min(caps[0], absent_cap)
                 if game_caps:
                     caps = [min(a, c) for a, c in zip(caps, game_caps)]
                 if dtd_z > 0:  # handoff 846's lift is measured past the day-to-day cap
@@ -4968,7 +4975,7 @@ def add_ratings(players, espn_season, today, monday, starters=(), odds=None, inj
                 if out_idx and p.get("injury") == "OUT" and not one_game_over and all_dates[out_idx[0]] == today.isoformat() and tonight_ahead:
                     lead_caps[0] = min(lead_caps[0], OUT_TODAY_CAP)
                 if out_idx and dfo_absent and all_dates[out_idx[0]] == today.isoformat() and tonight_ahead:
-                    lead_caps[0] = min(lead_caps[0], DFO_ABSENT_TODAY_CAP)
+                    lead_caps[0] = min(lead_caps[0], absent_cap)
                 trips = after_trip(venue.get(espn_team, {}), all_dates)
                 line_floor = DFO_LINEUP_NEXT if in_lines else dfo_in_lines_floor(boost_q) if dfo_in else None  # 844, 850
                 if caps and line_floor is not None and not (lc and lc["cap"]):  # the idle cap mustn't clip the lines' floor (817, 913)
