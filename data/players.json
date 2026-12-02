@@ -1,10 +1,10 @@
 {
- "updated": "Wed Dec 2, 3:55 AM ET",
+ "updated": "Wed Dec 2, 4:00 AM ET",
  "updated_date": "2026-12-02",
  "first_start": "2026-12-03T00:30:00Z",
  "stats_missing": 0,
  "g_unlisted": {},
- "updated_utc": "2026-12-02T08:55:34Z",
+ "updated_utc": "2026-12-02T09:00:26Z",
  "team": "New York Mess",
  "matchup_period": 10,
  "matchup_weeks": 1,
@@ -4482,10 +4482,10 @@
      "id": 11,
      "name": "Pleasant Tuatara",
      "now": 26.3,
-     "rest": 94.5,
-     "total": 120.8
+     "rest": 94.4,
+     "total": 120.7
     },
-    "p_home": 0.607,
+    "p_home": 0.61,
     "sd": 16.9
    },
    {
@@ -4956,7 +4956,7 @@
      "m": 1.022,
      "pps": 2.34
     },
-    "sched_sk": -0.012,
+    "sched_sk": -0.011,
     "drift": 0.003,
     "lineup_slack": 0.1,
     "week_slack": 0.4
@@ -5128,7 +5128,7 @@
      1.51,
      2.58
     ],
-    "sched_sk": 0.015,
+    "sched_sk": 0.014,
     "drift": 0.003,
     "lineup_slack": 0.1,
     "week_slack": -0.4
@@ -6183,7 +6183,7 @@
      "m": 1.022,
      "pps": 2.01
     },
-    "sched_sk": -0.012,
+    "sched_sk": -0.011,
     "drift": 0.003,
     "lineup_slack": 0.1,
     "week_slack": 0.4
@@ -6272,7 +6272,7 @@
      "m": 1.022,
      "pps": 1.98
     },
-    "sched_sk": -0.012,
+    "sched_sk": -0.011,
     "drift": 0.003,
     "lineup_slack": 0.1,
     "week_slack": 0.4
@@ -6725,7 +6725,7 @@
      "m": 1.022,
      "pps": 2.0
     },
-    "sched_sk": -0.012,
+    "sched_sk": -0.011,
     "drift": 0.003,
     "lineup_slack": 0.1,
     "week_slack": 0.4
@@ -7081,7 +7081,7 @@
      1.15,
      2.22
     ],
-    "sched_sk": 0.015,
+    "sched_sk": 0.014,
     "drift": 0.003,
     "lineup_slack": 0.1,
     "week_slack": -0.4
@@ -8102,7 +8102,7 @@
     "own_pps": 3.73,
     "g_season_share": 0.63,
     "season_pps": 3.46,
-    "sched": 0.15,
+    "sched": 0.14,
     "gs": 16,
     "p_today": 0.0,
     "p_today_pre": 0.0,
@@ -8187,7 +8187,7 @@
      1.69,
      2.76
     ],
-    "sched_sk": 0.063,
+    "sched_sk": 0.062,
     "drift": 0.003,
     "missing_regs_pp": -0.004,
     "lineup_slack": 0.5,
@@ -8364,7 +8364,7 @@
      1.08,
      2.15
     ],
-    "sched_sk": 0.015,
+    "sched_sk": 0.014,
     "drift": 0.003,
     "lineup_slack": 0.1,
     "week_slack": -0.4
@@ -8701,7 +8701,7 @@
      1.07,
      2.14
     ],
-    "sched_sk": 0.015,
+    "sched_sk": 0.014,
     "drift": 0.003,
     "lineup_slack": 0.1,
     "week_slack": -0.4
@@ -8990,7 +8990,7 @@
    "proj_ppg_pre": 1.87,
    "cr": 4.91,
    "cr_fpg": 1.66,
-   "cr_season": 1.53,
+   "cr_season": 1.54,
    "proj_gp": 80,
    "cr_games": 2.96,
    "cr_dress": 0.99,
@@ -9024,8 +9024,8 @@
     "espn_proj": 1.87,
     "age_adj": -0.07,
     "season_range": [
-     0.97,
-     1.93
+     0.98,
+     1.94
     ],
     "line": {
      "win_prob": 0.44,
@@ -9724,7 +9724,7 @@
      1.46,
      2.53
     ],
-    "sched_sk": 0.063,
+    "sched_sk": 0.062,
     "drift": 0.003,
     "missing_regs_pp": -0.005,
     "lineup_slack": 0.5,
@@ -9811,7 +9811,7 @@
      1.46,
      2.53
     ],
-    "sched_sk": 0.063,
+    "sched_sk": 0.062,
     "drift": 0.003,
     "missing_regs_pp": -0.006,
     "lineup_slack": 0.5,
@@ -9820,98 +9820,6 @@
    },
    "cr_pct": 90,
    "cr_season_pct": 94
-  },
-  {
-   "id": 2591155,
-   "name": "Bryan Rust",
-   "team": "PIT",
-   "games": 4,
-   "games_left": 3,
-   "light": 1,
-   "light_left": 1,
-   "nights": [
-    63,
-    65,
-    68,
-    69
-   ],
-   "games_next2": 6,
-   "today_start": "2026-12-03T01:00:00Z",
-   "pos": "RW",
-   "slots": [
-    "F",
-    "RW"
-   ],
-   "owner": "other",
-   "team_id": 11,
-   "ir": false,
-   "bench": false,
-   "injury": null,
-   "owned": 57.7,
-   "adp": 128.7,
-   "gp": 8,
-   "ppg": 2.1,
-   "cur_ppg": 1.74,
-   "last_ppg": 2.28,
-   "last_gp": 72,
-   "proj_ppg": 2.22,
-   "clears": null,
-   "dfo_src": "@PensInsideScoop",
-   "dfo_out": false,
-   "proj_ppg_pre": 2.22,
-   "cr": 4.66,
-   "cr_fpg": 1.75,
-   "cr_season": 1.49,
-   "proj_gp": 53,
-   "cr_games": 2.66,
-   "cr_dress": 0.89,
-   "cr_dress_next": 0.98,
-   "sat_last": false,
-   "cr_matched": true,
-   "nhl_id": 8475810,
-   "cr_why": {
-    "toi5": 16.48,
-    "toi": 17.6,
-    "pp5": 1.54,
-    "sog": 1.38,
-    "blk": 0.75,
-    "gp": 8,
-    "last_fpg": 2.28,
-    "xfp": {
-     "gp": 8,
-     "fpg": 1.74,
-     "xfpg": 1.64
-    },
-    "season_fpg": 1.82,
-    "opp_last": {
-     "ga": 0.04,
-     "move": 0.003
-    },
-    "toi_chg": 0.01,
-    "boost_week": -0.55,
-    "boost_week_move": -0.06,
-    "season_pts": 1.9,
-    "boost_dress": 0.8,
-    "boost_fpg": 1.83,
-    "espn_blend": 0.19,
-    "espn_proj": 2.22,
-    "age_adj": -0.05,
-    "season_range": [
-     0.92,
-     1.99
-    ],
-    "line": {
-     "win_prob": 0.44,
-     "m": 0.973,
-     "pps": 1.72
-    },
-    "sched_sk": 0.0,
-    "drift": 0.003,
-    "lineup_slack": -0.2,
-    "week_slack": 0.2
-   },
-   "cr_pct": 90,
-   "cr_season_pct": 77
   },
   {
    "id": 3988847,
@@ -10084,6 +9992,98 @@
    },
    "cr_pct": 90,
    "cr_season_pct": 94
+  },
+  {
+   "id": 2591155,
+   "name": "Bryan Rust",
+   "team": "PIT",
+   "games": 4,
+   "games_left": 3,
+   "light": 1,
+   "light_left": 1,
+   "nights": [
+    63,
+    65,
+    68,
+    69
+   ],
+   "games_next2": 6,
+   "today_start": "2026-12-03T01:00:00Z",
+   "pos": "RW",
+   "slots": [
+    "F",
+    "RW"
+   ],
+   "owner": "other",
+   "team_id": 11,
+   "ir": false,
+   "bench": false,
+   "injury": null,
+   "owned": 57.7,
+   "adp": 128.7,
+   "gp": 8,
+   "ppg": 2.1,
+   "cur_ppg": 1.74,
+   "last_ppg": 2.28,
+   "last_gp": 72,
+   "proj_ppg": 2.22,
+   "clears": null,
+   "dfo_src": "@PensInsideScoop",
+   "dfo_out": false,
+   "proj_ppg_pre": 2.22,
+   "cr": 4.64,
+   "cr_fpg": 1.75,
+   "cr_season": 1.49,
+   "proj_gp": 53,
+   "cr_games": 2.65,
+   "cr_dress": 0.88,
+   "cr_dress_next": 0.98,
+   "sat_last": false,
+   "cr_matched": true,
+   "nhl_id": 8475810,
+   "cr_why": {
+    "toi5": 16.48,
+    "toi": 17.6,
+    "pp5": 1.54,
+    "sog": 1.38,
+    "blk": 0.75,
+    "gp": 8,
+    "last_fpg": 2.28,
+    "xfp": {
+     "gp": 8,
+     "fpg": 1.74,
+     "xfpg": 1.64
+    },
+    "season_fpg": 1.82,
+    "opp_last": {
+     "ga": 0.04,
+     "move": 0.003
+    },
+    "toi_chg": 0.01,
+    "boost_week": -0.57,
+    "boost_week_move": -0.07,
+    "season_pts": 1.9,
+    "boost_dress": 0.8,
+    "boost_fpg": 1.83,
+    "espn_blend": 0.19,
+    "espn_proj": 2.22,
+    "age_adj": -0.05,
+    "season_range": [
+     0.92,
+     1.99
+    ],
+    "line": {
+     "win_prob": 0.44,
+     "m": 0.973,
+     "pps": 1.72
+    },
+    "sched_sk": 0.0,
+    "drift": 0.003,
+    "lineup_slack": -0.2,
+    "week_slack": 0.2
+   },
+   "cr_pct": 90,
+   "cr_season_pct": 77
   },
   {
    "id": 2976839,
@@ -11085,7 +11085,7 @@
     "own_pps": 3.77,
     "g_season_share": 0.69,
     "season_pps": 3.64,
-    "sched": 0.63,
+    "sched": 0.62,
     "gs": 21,
     "p_today": 0.0,
     "p_today_pre": 0.0,
@@ -11262,7 +11262,7 @@
      "m": 1.022,
      "pps": 1.59
     },
-    "sched_sk": -0.012,
+    "sched_sk": -0.011,
     "drift": 0.003,
     "lineup_slack": 0.1,
     "week_slack": 0.4
@@ -16140,7 +16140,7 @@
     "pp_d_out": "Jakob Chychrun"
    },
    "cr_pct": 79,
-   "cr_season_pct": 85
+   "cr_season_pct": 84
   },
   {
    "id": 4697408,
@@ -20401,7 +20401,7 @@
      "win_prob": 0.55,
      "pps": 2.63
     },
-    "sched": -0.12,
+    "sched": -0.11,
     "gs": 17,
     "p_today": 0.52,
     "p_today_pre": 0.52,
@@ -22623,7 +22623,7 @@
      0.86,
      1.93
     ],
-    "sched_sk": 0.063,
+    "sched_sk": 0.062,
     "drift": 0.003,
     "missing_regs_pp": -0.008,
     "lineup_slack": 0.5,
@@ -23105,7 +23105,7 @@
      "win_prob": 0.55,
      "pps": 2.24
     },
-    "sched": -0.12,
+    "sched": -0.11,
     "gs": 11,
     "p_today": 0.46,
     "p_today_pre": 0.46,
@@ -37380,7 +37380,7 @@
    "cr_season": 0.96,
    "proj_gp": 75,
    "cr_games": 1.95,
-   "cr_dress": 0.97,
+   "cr_dress": 0.98,
    "cr_dress_next": 0.98,
    "sat_last": false,
    "cr_matched": true,
@@ -42600,7 +42600,7 @@
     "mover_pps": 2.12,
     "g_season_share": 0.19,
     "season_pps": 2.12,
-    "sched": 0.15,
+    "sched": 0.14,
     "gs": 9,
     "p_today": 0.0,
     "p_today_pre": 0.0,
@@ -45654,7 +45654,7 @@
    "dfo_out": null,
    "cr": 1.68,
    "cr_fpg": 0.86,
-   "cr_season": 0.63,
+   "cr_season": 0.64,
    "proj_gp": 72,
    "cr_games": 1.95,
    "cr_dress": 0.97,
@@ -45675,18 +45675,18 @@
      "fpg": 0.79,
      "xfpg": 0.86
     },
-    "season_fpg": 0.78,
+    "season_fpg": 0.79,
     "opp_last": {
      "ga": 0.011,
      "move": 0.001
     },
     "boost_week": -0.25,
-    "season_pts": 0.81,
+    "season_pts": 0.82,
     "boost_dress": 0.74,
     "boost_fpg": 0.88,
     "season_range": [
-     0.32,
-     1.05
+     0.33,
+     1.06
     ],
     "exp": "rookie",
     "sched_sk": 0.013,
@@ -46524,7 +46524,7 @@
       "depth_f"
      ]
     },
-    "season_pts": 0.79,
+    "season_pts": 0.78,
     "boost_dress": 0.83,
     "boost_fpg": 0.86,
     "age_adj": -0.08,
@@ -48093,7 +48093,7 @@
     "own_pps": 3.0,
     "g_season_share": 0.18,
     "season_pps": 3.0,
-    "sched": 0.63,
+    "sched": 0.62,
     "gs": 6,
     "p_today": 0.0,
     "p_today_pre": 0.0,
@@ -48185,72 +48185,6 @@
    "cr_season_pct": 9
   },
   {
-   "id": 5111,
-   "name": "Jake Allen",
-   "team": "NJ",
-   "games": 3,
-   "games_left": 2,
-   "light": 0,
-   "light_left": 0,
-   "nights": [
-    64,
-    66,
-    68
-   ],
-   "games_next2": 7,
-   "today_start": null,
-   "pos": "G",
-   "slots": [
-    "G"
-   ],
-   "owner": "freeagent",
-   "team_id": null,
-   "ir": false,
-   "bench": false,
-   "injury": null,
-   "owned": 15.5,
-   "adp": 228.8,
-   "gp": 11,
-   "ppg": 2.95,
-   "cur_ppg": 2.49,
-   "last_ppg": 3.01,
-   "last_gp": 36,
-   "proj_ppg": 3.18,
-   "clears": null,
-   "dfo_out": null,
-   "proj_ppg_pre": 3.58,
-   "cr_g_nights": {
-    "66": 0.32,
-    "68": 0.25
-   },
-   "cr": 1.28,
-   "cr_fpg": 2.25,
-   "cr_season": 0.81,
-   "proj_gp": 25,
-   "cr_games": 0.57,
-   "cr_dress": null,
-   "cr_dress_next": null,
-   "sat_last": false,
-   "cr_matched": true,
-   "nhl_id": 8474596,
-   "cr_why": {
-    "exp_starts": 0.57,
-    "team_games": 2,
-    "share10": 0.2,
-    "n10": 10,
-    "own_pps": 2.79,
-    "g_season_share": 0.24,
-    "season_pps": 2.79,
-    "sched": 0.04,
-    "gs": 11,
-    "p_today": 0.0,
-    "p_today_pre": 0.0,
-    "week_scale": 0.8
-   },
-   "cr_pct": 59,
-   "cr_season_pct": 63
-  },
-  {
    "id": 3042021,
    "name": "Nikita Zadorov",
    "team": "BOS",
@@ -48330,6 +48264,72 @@
    },
    "cr_pct": 29,
    "cr_season_pct": 62
+  },
+  {
+   "id": 5111,
+   "name": "Jake Allen",
+   "team": "NJ",
+   "games": 3,
+   "games_left": 2,
+   "light": 0,
+   "light_left": 0,
+   "nights": [
+    64,
+    66,
+    68
+   ],
+   "games_next2": 7,
+   "today_start": null,
+   "pos": "G",
+   "slots": [
+    "G"
+   ],
+   "owner": "freeagent",
+   "team_id": null,
+   "ir": false,
+   "bench": false,
+   "injury": null,
+   "owned": 15.5,
+   "adp": 228.8,
+   "gp": 11,
+   "ppg": 2.95,
+   "cur_ppg": 2.49,
+   "last_ppg": 3.01,
+   "last_gp": 36,
+   "proj_ppg": 3.18,
+   "clears": null,
+   "dfo_out": null,
+   "proj_ppg_pre": 3.58,
+   "cr_g_nights": {
+    "66": 0.32,
+    "68": 0.25
+   },
+   "cr": 1.27,
+   "cr_fpg": 2.25,
+   "cr_season": 0.81,
+   "proj_gp": 25,
+   "cr_games": 0.57,
+   "cr_dress": null,
+   "cr_dress_next": null,
+   "sat_last": false,
+   "cr_matched": true,
+   "nhl_id": 8474596,
+   "cr_why": {
+    "exp_starts": 0.57,
+    "team_games": 2,
+    "share10": 0.2,
+    "n10": 10,
+    "own_pps": 2.79,
+    "g_season_share": 0.24,
+    "season_pps": 2.79,
+    "sched": 0.04,
+    "gs": 11,
+    "p_today": 0.0,
+    "p_today_pre": 0.0,
+    "week_scale": 0.8
+   },
+   "cr_pct": 59,
+   "cr_season_pct": 63
   },
   {
    "id": 4272674,
@@ -53019,97 +53019,6 @@
    "cr_season_pct": 98
   },
   {
-   "id": 5080172,
-   "name": "Danila Yurov",
-   "team": "MIN",
-   "games": 3,
-   "games_left": 2,
-   "light": 0,
-   "light_left": 0,
-   "nights": [
-    64,
-    66,
-    68
-   ],
-   "games_next2": 6,
-   "today_start": null,
-   "pos": "C",
-   "slots": [
-    "C",
-    "F"
-   ],
-   "owner": "freeagent",
-   "team_id": null,
-   "ir": false,
-   "bench": false,
-   "injury": "OUT",
-   "owned": 3.6,
-   "adp": 229.6,
-   "gp": 28,
-   "ppg": 1.26,
-   "cur_ppg": 1.4,
-   "last_ppg": 1.05,
-   "last_gp": 73,
-   "proj_ppg": null,
-   "clears": null,
-   "dfo_out": null,
-   "cr": 0.58,
-   "cr_fpg": 1.26,
-   "cr_season": 0.99,
-   "proj_gp": 70,
-   "cr_games": 0.46,
-   "cr_dress": 0.23,
-   "cr_dress_next": 0.05,
-   "sat_last": true,
-   "cr_matched": true,
-   "nhl_id": 8483525,
-   "cr_why": {
-    "toi5": 16.18,
-    "toi": 15.28,
-    "pp5": 1.39,
-    "sog": 1.61,
-    "blk": 0.75,
-    "gp": 28,
-    "last_fpg": 1.04,
-    "xfp": {
-     "gp": 28,
-     "fpg": 1.41,
-     "xfpg": 1.45
-    },
-    "season_fpg": 1.28,
-    "opp_last": {
-     "ga": -0.04,
-     "move": -0.003
-    },
-    "boost_week": -0.48,
-    "boost_week_move": -0.1,
-    "season_pts": 1.27,
-    "boost_dress": 0.81,
-    "boost_fpg": 1.21,
-    "season_range": [
-     0.52,
-     1.55
-    ],
-    "exp": "year 2",
-    "back": {
-     "games": "2"
-    },
-    "rust": {
-     "m": 0.93,
-     "fpg": 1.26,
-     "back": true
-    },
-    "sched_sk": 0.012,
-    "drift": 0.003,
-    "missing_regs_pp": -0.015,
-    "lineup_slack": 0.7,
-    "missing_regs": -0.09,
-    "week_slack": 0.4
-   },
-   "cr_pct": 13,
-   "cr_season_pct": 41
-  },
-  {
    "id": 4062251,
    "name": "Jordan Kyrou",
    "team": "WSH",
@@ -53213,6 +53122,97 @@
    },
    "cr_pct": 13,
    "cr_season_pct": 27
+  },
+  {
+   "id": 5080172,
+   "name": "Danila Yurov",
+   "team": "MIN",
+   "games": 3,
+   "games_left": 2,
+   "light": 0,
+   "light_left": 0,
+   "nights": [
+    64,
+    66,
+    68
+   ],
+   "games_next2": 6,
+   "today_start": null,
+   "pos": "C",
+   "slots": [
+    "C",
+    "F"
+   ],
+   "owner": "freeagent",
+   "team_id": null,
+   "ir": false,
+   "bench": false,
+   "injury": "OUT",
+   "owned": 3.6,
+   "adp": 229.6,
+   "gp": 28,
+   "ppg": 1.26,
+   "cur_ppg": 1.4,
+   "last_ppg": 1.05,
+   "last_gp": 73,
+   "proj_ppg": null,
+   "clears": null,
+   "dfo_out": null,
+   "cr": 0.57,
+   "cr_fpg": 1.26,
+   "cr_season": 0.99,
+   "proj_gp": 70,
+   "cr_games": 0.45,
+   "cr_dress": 0.23,
+   "cr_dress_next": 0.05,
+   "sat_last": true,
+   "cr_matched": true,
+   "nhl_id": 8483525,
+   "cr_why": {
+    "toi5": 16.18,
+    "toi": 15.28,
+    "pp5": 1.39,
+    "sog": 1.61,
+    "blk": 0.75,
+    "gp": 28,
+    "last_fpg": 1.04,
+    "xfp": {
+     "gp": 28,
+     "fpg": 1.41,
+     "xfpg": 1.45
+    },
+    "season_fpg": 1.28,
+    "opp_last": {
+     "ga": -0.04,
+     "move": -0.003
+    },
+    "boost_week": -0.51,
+    "boost_week_move": -0.11,
+    "season_pts": 1.27,
+    "boost_dress": 0.81,
+    "boost_fpg": 1.21,
+    "season_range": [
+     0.52,
+     1.55
+    ],
+    "exp": "year 2",
+    "back": {
+     "games": "2"
+    },
+    "rust": {
+     "m": 0.93,
+     "fpg": 1.26,
+     "back": true
+    },
+    "sched_sk": 0.012,
+    "drift": 0.003,
+    "missing_regs_pp": -0.015,
+    "lineup_slack": 0.7,
+    "missing_regs": -0.09,
+    "week_slack": 0.4
+   },
+   "cr_pct": 13,
+   "cr_season_pct": 41
   },
   {
    "id": 5216877,
@@ -53374,13 +53374,13 @@
     },
     "week_news": {
      "shift": -0.7,
-     "move": -0.121,
+     "move": -0.12,
      "why": [
       "long absence"
      ]
     },
-    "boost_week": 1.19,
-    "boost_week_move": 0.18,
+    "boost_week": 1.16,
+    "boost_week_move": 0.17,
     "season_pts": 1.53,
     "boost_dress": 0.54,
     "boost_fpg": 1.44,
