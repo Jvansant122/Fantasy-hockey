@@ -682,6 +682,9 @@ function why(p) {
   else if (dta?.days != null) wk.push(`day-to-day for ${dta.days} days and he sat his last game: players like him usually returned, so at least ${Math.round(dta.floor * 100)}% next game`);
   const irl = p.cr_why?.ir_lines;  // handoffs 816, 911
   if (irl) wk.push(`listed by ESPN, but in Daily Faceoff's lines${irl.news ? " with news that he is practising or close to returning" : ""}: players like him usually dressed, so at least ${Math.round(irl.floor * 100)}% next game`);
+  const lcap = p.cr_why?.late_cap?.cap;  // handoff 967
+  if (lcap != null) wk.push(lcap > 0.1 ? `still listed by ESPN in the afternoon of his game tonight, in Daily Faceoff's lines but with no firm return news: players like him dressed 2 games in 6, so tonight at most ${Math.round(lcap * 100)}%`
+    : `still listed by ESPN in the afternoon of his game tonight with no firm return news: players like him dressed about 1 time in 200, so tonight at most ${Math.round(lcap * 100)}%`);
   if (p.cr_why?.ir_absent_tomorrow) wk.push("on IR, and a reporter's lines on Daily Faceoff for tomorrow's game leave him out: such players dressed less often than shown, so that game × 0.6");  // 949
   if (p.cr_why?.reg_absent_tomorrow) wk.push("played his team's last game, but a reporter's lines on Daily Faceoff for tomorrow's game leave him out: such players dressed about a third of the time against three quarters shown, so that game × 0.5");  // 951
   if (p.cr_why?.reg_absent_morning) wk.push("played his team's last game, but a reporter's lines on Daily Faceoff for tonight leave him out: in the morning these are usually the last practice's lines, and such players dressed about two times in five, so tonight × 0.5");  // 952

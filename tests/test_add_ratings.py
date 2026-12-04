@@ -5347,3 +5347,34 @@ def test_in_reporter_lines_day_before_floored(monkeypatch, tmp_path):
     assert on["cr"] == pytest.approx(on["cr_fpg"] * on["cr_games"], abs=0.02)
     for kw in ({"src": "Last Game (Oct 9)"}, {"src": ""}, {"dfo": True}, {"dfo": None}, {"injury": "DAY_TO_DAY"}, {"day": 9}):
         assert run(0.9, **kw)["cr_dress_next"] == pytest.approx(run(0.0, **kw)["cr_dress_next"], abs=1e-9), kw
+
+
+@pytest.mark.parametrize("status", ["OUT", "INJURY_RESERVE"])
+def test_out_or_ir_capped_tonight_on_an_afternoon_run(monkeypatch, tmp_path, status):
+    """Handoff 967 (findings 5370): ESPN OUT or IR on a run at 2 PM ET or later, his game tonight still ahead: tonight at
+    most LATE_OUT_IR_CAP, past every news floor; in Daily Faceoff's lines at most OUT_IR_IN_LINES_NEXT[1]; a firm return
+    call, a morning run and a later game keep theirs."""
+    from datetime import datetime, timezone
+    assert rating.LATE_OUT_IR_CAP == 0.02 and rating.LATE_HOUR_ET == 14
+    fake = lambda: FakeSession(missed={1: {len(PAST) - 1}})
+    base_news = {"fetched": "2026-10-09T15:30Z", "roster-moves": {}, "injuries": {}}
+    prac = {**base_news, "recent": {"1": [{"ts": "2026-10-09T15:00:00", "cat": "inj", "f": ["full"]}]}}
+
+    def run(hour, dfo_out=None, news=base_news, start="2026-10-09T23:00:00Z"):
+        monkeypatch.setattr(rating, "utcnow", lambda: datetime(2026, 10, 9, hour, tzinfo=timezone.utc))  # EDT: UTC-4
+        p = dict(espn(101, "Auston Matthews", "TOR", "C", injury=status), dfo_out=dfo_out, dfo_src="Jane Reporter",
+                 **({"today_start": start} if start else {}))
+        return rate(monkeypatch, tmp_path, [p], fake=fake(), dfo_news={**news, "fetched": f"2026-10-09T{hour - 1}:30Z"})["Auston Matthews"]
+    noon, late = run(17, dfo_out=False, news=prac), run(19, dfo_out=False, news=prac)
+    assert noon["cr_dress_next"] >= rating.OUT_IR_IN_LINES_NEXT[0] - 0.005  # 12-1 PM ET: the practising floor holds
+    assert late["cr_dress_next"] == pytest.approx(rating.OUT_IR_IN_LINES_NEXT[1], abs=0.005)
+    assert late["cr_why"]["late_cap"] == {"cap": rating.OUT_IR_IN_LINES_NEXT[1]}
+    assert late["cr"] == pytest.approx(late["cr_fpg"] * late["cr_games"], abs=0.02)
+    assert late["cr_games"] - late["cr_dress_next"] == pytest.approx(noon["cr_games"] - noon["cr_dress_next"], abs=0.03)
+    off = run(19)
+    assert off["cr_dress_next"] <= rating.LATE_OUT_IR_CAP + 1e-9 and off["cr_why"]["late_cap"] == {"cap": 0.02}
+    assert "late_cap" not in run(17)["cr_why"] and "late_cap" not in run(19, start=None)["cr_why"]
+    firm = {**base_news, "injuries": {"1": {"ts": "2026-10-09T18:00:00", "firm": True}}}
+    back = run(19, dfo_out=False, news=firm)
+    assert back["cr_why"].get("line_change") == "return" and "late_cap" not in back["cr_why"]
+    assert back["cr_dress_next"] > 0.5
