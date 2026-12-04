@@ -51150,113 +51150,6 @@
    "cr_season_pct": 8
   },
   {
-   "id": 5048894,
-   "name": "Bobby McMann",
-   "team": "SEA",
-   "games": 4,
-   "games_left": 2,
-   "light": 1,
-   "light_left": 1,
-   "nights": [
-    64,
-    66,
-    67,
-    69
-   ],
-   "games_next2": 7,
-   "today_start": "2026-12-05T03:00:00Z",
-   "pos": "LW",
-   "slots": [
-    "F",
-    "LW",
-    "RW"
-   ],
-   "owner": "other",
-   "team_id": 8,
-   "ir": false,
-   "bench": false,
-   "injury": "INJURY_RESERVE",
-   "owned": 24.7,
-   "adp": 216.6,
-   "gp": 24,
-   "ppg": 1.27,
-   "cur_ppg": 1.05,
-   "last_ppg": 1.62,
-   "last_gp": 78,
-   "proj_ppg": 1.6,
-   "clears": null,
-   "dfo_out": null,
-   "proj_ppg_pre": 1.6,
-   "cr": 0.5,
-   "cr_fpg": 1.4,
-   "cr_season": 1.01,
-   "proj_gp": 67,
-   "cr_games": 0.36,
-   "cr_dress": 0.18,
-   "cr_dress_next": 0.05,
-   "sat_last": true,
-   "cr_matched": true,
-   "nhl_id": 8482259,
-   "cr_why": {
-    "toi5": 15.58,
-    "toi": 16.68,
-    "pp5": 2.82,
-    "sog": 2.33,
-    "blk": 0.33,
-    "gp": 24,
-    "last_fpg": 1.62,
-    "xfp": {
-     "gp": 24,
-     "fpg": 1.05,
-     "xfpg": 1.46,
-     "luck": "cold"
-    },
-    "season_fpg": 1.42,
-    "opp_last": {
-     "ga": 0.028,
-     "move": 0.002
-    },
-    "ir_new": true,
-    "week_news": {
-     "shift": 0.09,
-     "move": 0.01,
-     "why": [
-      "timeline up"
-     ]
-    },
-    "boost_week": -0.79,
-    "boost_week_move": -0.11,
-    "season_pts": 1.35,
-    "boost_dress": 0.72,
-    "boost_fpg": 1.21,
-    "espn_blend": 0.07,
-    "espn_proj": 1.6,
-    "season_range": [
-     0.55,
-     1.46
-    ],
-    "back": {
-     "games": "10"
-    },
-    "rust": {
-     "m": 0.93,
-     "fpg": 1.44,
-     "back": true
-    },
-    "line": {
-     "win_prob": 0.38,
-     "m": 0.993,
-     "pps": 1.4
-    },
-    "sched_sk": -0.009,
-    "drift": 0.003,
-    "lineup_slack": 1.0,
-    "week_slack": 1.2
-   },
-   "cr_pct": 17,
-   "cr_season_pct": 43
-  },
-  {
    "id": 4063605,
    "name": "Justin Brazeau",
    "team": "PIT",
@@ -53942,7 +53835,6 @@
      1.26,
      2.33
     ],
-    "exp": "year 2",
     "back": {
      "games": "10"
     },
