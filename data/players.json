@@ -16201,7 +16201,7 @@
    "cr_season": 1.05,
    "proj_gp": 77,
    "cr_games": 1.95,
-   "cr_dress": 0.98,
+   "cr_dress": 0.97,
    "cr_dress_next": 0.98,
    "sat_last": false,
    "cr_matched": true,
@@ -50562,9 +50562,6 @@
      "fpg": 1.63,
      "xfpg": 1.67
     },
-    "late_cap": {
-     "cap": 0.02
-    },
     "season_fpg": 1.67,
     "opp_last": {
      "ga": 0.025,
@@ -51672,9 +51669,6 @@
      "xfpg": 1.46,
      "luck": "cold"
     },
-    "late_cap": {
-     "cap": 0.02
-    },
     "season_fpg": 1.42,
     "opp_last": {
      "ga": 0.028,
@@ -52054,63 +52048,92 @@
    "nights": [
     64,
     67,
-    69
+    68
    ],
-   "games_next2": 7,
+   "games_next2": 6,
    "today_start": "2026-12-05T00:00:00Z",
-   "pos": "G",
+   "pos": "D",
    "slots": [
-    "G"
+    "D"
    ],
    "owner": "freeagent",
    "team_id": null,
    "ir": false,
    "bench": false,
-   "injury": null,
-   "owned": 0.3,
-   "adp": 230.0,
-   "gp": 7,
-   "ppg": 1.96,
-   "cur_ppg": 0.17,
-   "last_ppg": 2.44,
-   "last_gp": 19,
+   "injury": "OUT",
+   "owned": 6.3,
+   "adp": 229.2,
+   "gp": 29,
+   "ppg": 1.03,
+   "cur_ppg": 1.05,
+   "last_ppg": 1.0,
+   "last_gp": 76,
    "proj_ppg": null,
    "clears": null,
-   "dfo_out": null,
-   "cr_g_nights": {
-    "67": 0.0,
-    "69": 0.19
-   },
-   "cr": 0.44,
-   "cr_fpg": 2.25,
-   "cr_season": 0.56,
-   "proj_gp": 19,
-   "cr_games": 0.19,
-   "cr_dress": null,
-   "cr_dress_next": null,
-   "sat_last": false,
+   "dfo_src": "Jeff Paterson",
+   "dfo_out": true,
+   "cr": 0.43,
+   "cr_fpg": 1.2,
+   "cr_season": 0.97,
+   "proj_gp": 72,
+   "cr_games": 0.36,
+   "cr_dress": 0.18,
+   "cr_dress_next": 0.03,
+   "sat_last": true,
    "cr_matched": true,
-   "nhl_id": 8478024,
+   "nhl_id": 8484798,
    "cr_why": {
-    "exp_starts": 0.19,
-    "team_games": 2,
-    "share10": 0.3,
-    "n10": 10,
-    "tonight": {
-     "starting": false,
-     "status": "Confirmed"
+    "toi5": 25.69,
+    "toi": 22.14,
+    "pp5": 2.87,
+    "sog": 0.9,
+    "blk": 0.97,
+    "gp": 29,
+    "last_fpg": 1.0,
+    "xfp": {
+     "gp": 29,
+     "fpg": 1.05,
+     "xfpg": 1.06
     },
-    "own_pps": 1.89,
-    "g_season_share": 0.22,
-    "season_pps": 1.52,
-    "sched": 0.4,
-    "gs": 7,
-    "p_today": 0.0,
-    "p_today_pre": 0.0,
-    "week_scale": 0.8
+    "season_fpg": 1.23,
+    "opp_last": {
+     "ga": -0.08,
+     "move": -0.005
+    },
+    "week_news": {
+     "shift": -0.21,
+     "move": -0.036,
+     "why": [
+      "week-to-week"
+     ]
+    },
+    "boost_week": -0.55,
+    "boost_week_move": -0.11,
+    "season_pts": 1.23,
+    "boost_dress": 0.77,
+    "boost_fpg": 1.19,
+    "age_adj": 0.03,
+    "season_range": [
+     0.54,
+     1.4
+    ],
+    "exp": "year 2",
+    "back": {
+     "games": "2"
+    },
+    "rust": {
+     "m": 0.93,
+     "fpg": 1.22,
+     "back": true
+    },
+    "drift": -0.006,
+    "missing_regs_pp": -0.006,
+    "lineup_slack": 0.2,
+    "missing_regs": -0.04,
+    "week_slack": 0.7
    },
-   "cr_pct": 58,
-   "cr_season_pct": 55
+   "cr_pct": 24,
+   "cr_season_pct": 43
   },
   {
    "id": 5080179,
@@ -52587,13 +52610,13 @@
    "dfo_src": "Patrick Present",
    "dfo_out": true,
    "proj_ppg_pre": 1.14,
-   "cr": 0.33,
+   "cr": 0.36,
    "cr_fpg": 1.06,
    "cr_season": 0.58,
    "proj_gp": 43,
-   "cr_games": 0.31,
-   "cr_dress": 0.16,
-   "cr_dress_next": 0.02,
+   "cr_games": 0.34,
+   "cr_dress": 0.17,
+   "cr_dress_next": 0.05,
    "sat_last": true,
    "cr_matched": true,
    "nhl_id": 8478421,
@@ -52963,7 +52986,7 @@
    "cr_season": 0.17,
    "proj_gp": 21,
    "cr_games": 0.47,
-   "cr_dress": 0.24,
+   "cr_dress": 0.23,
    "cr_dress_next": 0.14,
    "sat_last": true,
    "cr_matched": true,
@@ -54194,9 +54217,6 @@
      "xfpg": 0.92,
      "luck": "cold"
     },
-    "late_cap": {
-     "cap": 0.02
-    },
     "season_fpg": 0.74,
     "opp_last": {
      "ga": -0.08,
@@ -54671,9 +54691,6 @@
      "gp": 11,
      "fpg": 1.03,
      "xfpg": 1.02
-    },
-    "late_cap": {
-     "cap": 0.02
     },
     "season_fpg": 1.15,
     "opp_last": {
@@ -57801,9 +57818,6 @@
      "xfpg": 1.41,
      "luck": "cold"
     },
-    "late_cap": {
-     "cap": 0.02
-    },
     "season_fpg": 1.15,
     "opp_last": {
      "ga": 0.115,
@@ -58370,8 +58384,100 @@
     "exp": "rookie",
     "drift": -0.006
    },
-   "cr_pct": 10,
+   "cr_pct": 9,
    "cr_season_pct": 8
+  },
+  {
+   "id": 3042019,
+   "name": "Ryan Pulock",
+   "team": "NYI",
+   "games": 3,
+   "games_left": 1,
+   "light": 1,
+   "light_left": 1,
+   "nights": [
+    64,
+    66,
+    67
+   ],
+   "games_next2": 7,
+   "today_start": "2026-12-05T00:00:00Z",
+   "pos": "D",
+   "slots": [
+    "D"
+   ],
+   "owner": "other",
+   "team_id": 6,
+   "ir": false,
+   "bench": true,
+   "injury": "OUT",
+   "owned": 4.8,
+   "adp": 230.0,
+   "gp": 17,
+   "ppg": 1.43,
+   "cur_ppg": 1.28,
+   "last_ppg": 1.56,
+   "last_gp": 76,
+   "proj_ppg": 1.59,
+   "clears": null,
+   "dfo_src": "Last Game (2026-12-03)",
+   "dfo_out": true,
+   "proj_ppg_pre": 1.59,
+   "cr": 0.02,
+   "cr_fpg": 1.22,
+   "cr_season": 0.77,
+   "proj_gp": 51,
+   "cr_games": 0.02,
+   "cr_dress": 0.02,
+   "cr_dress_next": 0.02,
+   "sat_last": true,
+   "cr_matched": true,
+   "nhl_id": 8477506,
+   "cr_why": {
+    "toi5": 14.41,
+    "toi": 17.58,
+    "pp5": 0.11,
+    "sog": 0.88,
+    "blk": 1.76,
+    "gp": 17,
+    "last_fpg": 1.57,
+    "xfp": {
+     "gp": 17,
+     "fpg": 1.28,
+     "xfpg": 1.33
+    },
+    "season_fpg": 1.21,
+    "opp_last": {
+     "ga": 0.124,
+     "move": 0.008
+    },
+    "week_news": {
+     "shift": 0.17,
+     "move": 0.034,
+     "why": [
+      "timeline up"
+     ]
+    },
+    "boost_week": 1.27,
+    "boost_week_move": 0.17,
+    "season_pts": 1.26,
+    "boost_dress": 0.61,
+    "boost_fpg": 1.28,
+    "espn_blend": 0.11,
+    "espn_proj": 1.59,
+    "season_range": [
+     0.39,
+     1.23
+    ],
+    "back": {
+     "days": 0
+    },
+    "drift": -0.006,
+    "lineup_slack": -0.0,
+    "week_slack": 0.2
+   },
+   "cr_pct": 9,
+   "cr_season_pct": 26
   },
   {
    "id": 5149192,
@@ -58551,101 +58657,6 @@
    },
    "cr_pct": 8,
    "cr_season_pct": 17
-  },
-  {
-   "id": 3042019,
-   "name": "Ryan Pulock",
-   "team": "NYI",
-   "games": 3,
-   "games_left": 1,
-   "light": 1,
-   "light_left": 1,
-   "nights": [
-    64,
-    66,
-    67
-   ],
-   "games_next2": 7,
-   "today_start": "2026-12-05T00:00:00Z",
-   "pos": "D",
-   "slots": [
-    "D"
-   ],
-   "owner": "other",
-   "team_id": 6,
-   "ir": false,
-   "bench": true,
-   "injury": "OUT",
-   "owned": 4.8,
-   "adp": 230.0,
-   "gp": 17,
-   "ppg": 1.43,
-   "cur_ppg": 1.28,
-   "last_ppg": 1.56,
-   "last_gp": 76,
-   "proj_ppg": 1.59,
-   "clears": null,
-   "dfo_src": "Last Game (2026-12-03)",
-   "dfo_out": true,
-   "proj_ppg_pre": 1.59,
-   "cr": 0.01,
-   "cr_fpg": 1.22,
-   "cr_season": 0.77,
-   "proj_gp": 51,
-   "cr_games": 0.01,
-   "cr_dress": 0.01,
-   "cr_dress_next": 0.01,
-   "sat_last": true,
-   "cr_matched": true,
-   "nhl_id": 8477506,
-   "cr_why": {
-    "toi5": 14.41,
-    "toi": 17.58,
-    "pp5": 0.11,
-    "sog": 0.88,
-    "blk": 1.76,
-    "gp": 17,
-    "last_fpg": 1.57,
-    "xfp": {
-     "gp": 17,
-     "fpg": 1.28,
-     "xfpg": 1.33
-    },
-    "late_cap": {
-     "cap": 0.02
-    },
-    "season_fpg": 1.21,
-    "opp_last": {
-     "ga": 0.124,
-     "move": 0.008
-    },
-    "week_news": {
-     "shift": 0.17,
-     "move": 0.034,
-     "why": [
-      "timeline up"
-     ]
-    },
-    "boost_week": 1.27,
-    "boost_week_move": 0.17,
-    "season_pts": 1.26,
-    "boost_dress": 0.61,
-    "boost_fpg": 1.28,
-    "espn_blend": 0.11,
-    "espn_proj": 1.59,
-    "season_range": [
-     0.39,
-     1.23
-    ],
-    "back": {
-     "days": 0
-    },
-    "drift": -0.006,
-    "lineup_slack": -0.0,
-    "week_slack": 0.2
-   },
-   "cr_pct": 8,
-   "cr_season_pct": 26
   },
   {
    "id": 5136617,
@@ -59157,9 +59168,6 @@
      "xfpg": 1.16,
      "luck": "hot"
     },
-    "late_cap": {
-     "cap": 0.02
-    },
     "season_fpg": 1.19,
     "opp_last": {
      "ga": 0.028,
@@ -59257,9 +59265,6 @@
      "fpg": 1.1,
      "xfpg": 1.58,
      "luck": "cold"
-    },
-    "late_cap": {
-     "cap": 0.02
     },
     "season_fpg": 1.29,
     "opp_last": {
@@ -59962,9 +59967,6 @@
      "gp": 15,
      "fpg": 1.37,
      "xfpg": 1.43
-    },
-    "late_cap": {
-     "cap": 0.02
     },
     "season_fpg": 1.38,
     "opp_last": {
@@ -61551,9 +61553,6 @@
      "fpg": 0.96,
      "xfpg": 0.75,
      "luck": "hot"
-    },
-    "late_cap": {
-     "cap": 0.02
     },
     "season_fpg": 0.96,
     "opp_last": {
@@ -66369,9 +66368,6 @@
      "fpg": 2.47,
      "xfpg": 2.1,
      "luck": "hot"
-    },
-    "late_cap": {
-     "cap": 0.02
     },
     "season_fpg": 2.11,
     "opp_last": {
