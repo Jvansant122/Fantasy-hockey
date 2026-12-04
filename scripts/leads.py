@@ -120,10 +120,17 @@ def mark_lineups(players, lineups, to_nhl, last_start=None):
     ({NHL abbrev: UTC ISO} in last_start) was for that game, not the next one, so it counts as missing (findings 182)."""
     groups = {team: [(n, group) for n, group, *_ in t.get("players", []) if group in DRESSED]
               for team, t in (lineups or {}).items() if t.get("players") and not older(t.get("updated"), (last_start or {}).get(team))}
-    exact = {}
+    # every name on the page, any group (scratches, injured): his exact name there means he isn't dressed (handoff 970)
+    listed = {team: {plain(n) for n, *_ in t.get("players", [])} for team, t in (lineups or {}).items()}
+    exact, mates = {}, {}
     for p in players:
         if p["pos"] != "G":
             exact.setdefault(to_nhl.get(p["team"], p["team"]), set()).add(plain(p["name"]))
+            mates.setdefault(to_nhl.get(p["team"], p["team"]), []).append(p)
+
+    def fuzzy(w, n):
+        nw = name_words(n)
+        return len(w) >= 2 and len(nw) >= 2 and nw[-1] == w[-1] and nw[0][:2] == w[0][:2]
     for p in players:
         team = to_nhl.get(p["team"], p["team"])
         lineup = groups.get(team) if p["pos"] != "G" else None
@@ -136,10 +143,15 @@ def mark_lineups(players, lineups, to_nhl, last_start=None):
             p["dfo_out"] = False
             continue
         w = name_words(p["name"])
-        cands = [(n, group) for n, group in lineup if len(w) >= 2 and plain(n) not in exact.get(team, ())
-                 and (nw := name_words(n)) and len(nw) >= 2 and nw[-1] == w[-1] and nw[0][:2] == w[0][:2]]
+        cands = [(n, group) for n, group in lineup if plain(n) not in exact.get(team, ()) and fuzzy(w, n)]
         fits = [c for c in cands if (c[1][0] == "d") == (p["pos"] == "D")]
-        p["dfo_out"] = not (len(cands) == 1 or fits)
+        # a lone candidate at the other position goes to a teammate it fits instead (Elias Nils Pettersson, D, Dec 4: 970)
+        taken = len(cands) == 1 and not fits and any(
+            q is not p and plain(q["name"]) not in {plain(n) for n, _ in lineup} and fuzzy(name_words(q["name"]), cands[0][0])
+            and (cands[0][1][0] == "d") == (q["pos"] == "D") for q in mates.get(team, ()))
+        # ... and one listed by his exact name outside the lines (injured, scratched) is out unless a line fits him (970)
+        out_named = plain(p["name"]) in listed.get(team, ())
+        p["dfo_out"] = not (fits or (len(cands) == 1 and not taken and not out_named))
 
 
 def fetch_injuries(s):

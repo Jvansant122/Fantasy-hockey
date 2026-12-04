@@ -138,6 +138,25 @@ def test_mark_lineups_matches_daily_faceoff_spellings():
     assert players[2]["dfo_out"] is True and players[1]["dfo_out"] is False
 
 
+def test_mark_lineups_an_injured_centre_never_takes_the_defencemans_line():
+    """Handoff 970 (findings 5385): DFO lists the centre Elias Pettersson in its injured group and the defenceman as
+    "Elias Nils Pettersson" on d3. The lone fuzzy candidate is the wrong position, so the centre is out: by his exact name
+    in the injured group, and because a teammate at that position matches the candidate too."""
+    van = {"VAN": {"players": [["Elias Nils Pettersson", "d3", None, False], ["Elias Pettersson", "ir", "ir", False]]}}
+    c = {"name": "Elias Pettersson", "team": "VAN", "pos": "C"}
+    leads.mark_lineups([c], van, {})  # the defenceman not on the page: the exact injured listing decides
+    assert c["dfo_out"] is True
+    both = [dict(c), {"name": "Elias Pettersson", "team": "VAN", "pos": "D"}]  # same plain name at ESPN
+    leads.mark_lineups(both, van, {})
+    assert [p["dfo_out"] for p in both] == [True, False]
+    van["VAN"]["players"].pop()  # no injured listing: the teammate who fits takes the candidate
+    leads.mark_lineups(both, van, {})
+    assert [p["dfo_out"] for p in both] == [True, False]
+    alone = [dict(c)]  # nobody else fits it: the lone candidate still counts (findings 175)
+    leads.mark_lineups(alone, van, {})
+    assert alone[0]["dfo_out"] is False
+
+
 def test_mark_lineups_ignores_a_lineup_from_before_the_last_game():
     # posted for the game he then sat: it says nothing about the next one (findings 182)
     players = [{"name": "Emil Andrae", "team": "CBJ", "pos": "D"}, {"name": "Tim Stützle", "team": "OTT", "pos": "C"}]
