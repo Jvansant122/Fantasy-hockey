@@ -1,5 +1,5 @@
 """Small pure helpers in rating.py and fetch.py."""
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 import pytest
 
@@ -460,6 +460,26 @@ def test_carry_injury_notes_edge_cases():
     assert seen == ["2026-10-01T12:00Z"]  # played_since gets the note's full time, not its UTC date
     stored["5"]["status"] = None  # no fantasy status and an unknown feed word: never carried
     assert rating.carry_injury_notes({5: {"short": "ir"}}, stored, {5: "INJURY_RESERVE"}, lambda aid, when: False, today) == set()
+
+
+def test_carry_injury_notes_fills_a_note_missing_from_the_feed():
+    """ESPN's injury feed alternates with a version ~20 players short (Duchene, Mantha, Domi, Dec 1-4): a player ESPN still
+    lists keeps his stored note when it was in the feed within NOTE_MISSING_DAYS and he hasn't played since; not a
+    day-to-day note, an older one, a player with no status, or one who played since."""
+    today = date(2026, 12, 4)
+    real = {"short": "Duchene underwent surgery and is out six weeks.", "long": "", "date": "2026-10-12T15:00Z", "name": "Matt Duchene"}
+    stored = {}
+    rating.carry_injury_notes({7: dict(real)}, stored, {7: "INJURY_RESERVE"}, lambda aid, when: False, date(2026, 12, 3))
+    notes = {}
+    assert rating.carry_injury_notes(notes, stored, {7: "INJURY_RESERVE"}, lambda aid, when: False, today) == {7}
+    assert notes[7]["short"] == real["short"] and notes[7]["date"] == real["date"]
+    assert rating.injury_note(notes[7], today)["days_left"] is not None or rating.injury_note(notes[7], today)["long"] is not None
+    assert rating.carry_injury_notes({}, stored, {7: None}, lambda aid, when: False, today) == set()
+    assert rating.carry_injury_notes({}, stored, {7: "INJURY_RESERVE"}, lambda aid, when: True, today) == set()
+    late = today + timedelta(days=rating.NOTE_MISSING_DAYS + 1)
+    assert rating.carry_injury_notes({}, stored, {7: "INJURY_RESERVE"}, lambda aid, when: False, late) == set()
+    stored["7"]["status"] = "DAY_TO_DAY"
+    assert rating.carry_injury_notes({}, stored, {7: "DAY_TO_DAY"}, lambda aid, when: False, today) == set()
 
 
 def test_sp1_date_from_the_season_schedule():
