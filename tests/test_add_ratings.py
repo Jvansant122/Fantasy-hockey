@@ -5361,9 +5361,9 @@ def test_out_or_ir_capped_tonight_on_an_afternoon_run(monkeypatch, tmp_path, sta
     base_news = {"fetched": "2026-10-09T15:30Z", "roster-moves": {}, "injuries": {}}
     prac = {**base_news, "recent": {"1": [{"ts": "2026-10-09T15:00:00", "cat": "inj", "f": ["full"]}]}}
 
-    def run(hour, dfo_out=None, news=base_news, start="2026-10-09T23:00:00Z"):
+    def run(hour, dfo_out=None, news=base_news, start="2026-10-09T23:00:00Z", src="Jane Reporter"):
         monkeypatch.setattr(rating, "utcnow", lambda: datetime(2026, 10, 9, hour, tzinfo=timezone.utc))  # EDT: UTC-4
-        p = dict(espn(101, "Auston Matthews", "TOR", "C", injury=status), dfo_out=dfo_out, dfo_src="Jane Reporter",
+        p = dict(espn(101, "Auston Matthews", "TOR", "C", injury=status), dfo_out=dfo_out, dfo_src=src,
                  **({"today_start": start} if start else {}))
         return rate(monkeypatch, tmp_path, [p], fake=fake(), dfo_news={**news, "fetched": f"2026-10-09T{hour - 1}:30Z"})["Auston Matthews"]
     noon, late = run(17, dfo_out=False, news=prac), run(19, dfo_out=False, news=prac)
@@ -5372,6 +5372,8 @@ def test_out_or_ir_capped_tonight_on_an_afternoon_run(monkeypatch, tmp_path, sta
     assert late["cr_why"]["late_cap"] == {"cap": rating.OUT_IR_IN_LINES_NEXT[1]}
     assert late["cr"] == pytest.approx(late["cr_fpg"] * late["cr_games"], abs=0.02)
     assert late["cr_games"] - late["cr_dress_next"] == pytest.approx(noon["cr_games"] - noon["cr_dress_next"], abs=0.03)
+    copy = run(19, dfo_out=False, news=prac, src="Last Game (Oct 8)")  # handoff 969: a copy of the last lines isn't news
+    assert copy["cr_dress_next"] <= rating.LATE_OUT_IR_CAP + 1e-9 and copy["cr_why"]["late_cap"] == {"cap": 0.02}
     off = run(19)
     assert off["cr_dress_next"] <= rating.LATE_OUT_IR_CAP + 1e-9 and off["cr_why"]["late_cap"] == {"cap": 0.02}
     assert "late_cap" not in run(17)["cr_why"] and "late_cap" not in run(19, start=None)["cr_why"]

@@ -4979,7 +4979,9 @@ def add_ratings(players, espn_season, today, monday, starters=(), odds=None, inj
                     and ((p.get("today_start") and not game_started(p)) if not skip else tonight_ahead) \
                     and now_utc.astimezone(ET).hour >= LATE_HOUR_ET \
                     and not (lc and not lc["cap"] and lc["k"] in ("return", "in", "likely")):
-                late_cap = OUT_IR_IN_LINES_NEXT[1] if p.get("dfo_out") is False or ir_lines else LATE_OUT_IR_CAP
+                # ... the in-lines tier only for a reporter's or DFO Projections' lines, not a "Last Game" copy (969,
+                # findings 5384: 2-5 PM, copies or day-old lines without return news 0 of 7 dressed, same-day lines 4 of 4)
+                late_cap = OUT_IR_IN_LINES_NEXT[1] if (p.get("dfo_out") is False or ir_lines) and named_src else LATE_OUT_IR_CAP
                 per_game = [min(per_game[0], late_cap)] + per_game[1:]
                 dress_next = per_game[0]
                 if not skip:
