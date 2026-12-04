@@ -2998,6 +2998,23 @@ def test_served_suspension_counts_his_games(monkeypatch, tmp_path):
     assert unknown["cr_dress_next"] == 0 and 0 < unknown["cr_games"] < p["cr_games"] + 1
 
 
+def test_suspension_tag_stale_once_he_dresses_after_the_note(monkeypatch, tmp_path):
+    """Handoff 965 (findings 5367): ESPN left Kaiser tagged SUSPENSION after he came back (shown 0 Nov 29-Dec 3). A note
+    dated before a game he dressed for means the suspension is over: no cap. A note after his last game, or no note, keeps
+    it; a bare 'suspension' note falls back to the last real one kept."""
+    short = "Pastrnak was suspended indefinitely by the league."
+    stale = _pasta4(monkeypatch, tmp_path, "SUSPENSION", short, when="2026-10-04T12:00Z")  # he dressed Oct 5 and 7
+    assert stale["cr_why"].get("susp_stale") and stale["cr_dress_next"] > 0.5 and stale["cr"] > 0
+    fresh = _pasta4(monkeypatch, tmp_path, "SUSPENSION", short, when="2026-10-08T12:00Z")
+    assert fresh["cr"] == 0 and "susp_stale" not in fresh["cr_why"]
+    none = rate(monkeypatch, tmp_path, [espn(103, "David Pastrnak", "BOS", "RW", injury="SUSPENSION")])["David Pastrnak"]
+    assert none["cr"] == 0 and "susp_stale" not in none["cr_why"]
+    rating.INJURY_NOTES.write_text(json.dumps({"103": {"name": "David Pastrnak", "short": short, "long": "", "status": "SUSPENSION",
+                                                      "date": "2026-10-04T12:00Z", "seen": "2026-10-06"}}))
+    bare = _pasta4(monkeypatch, tmp_path, "SUSPENSION", "Suspension", when="2026-10-09T10:00Z")
+    assert bare["cr_why"].get("susp_stale") and bare["cr"] > 0
+
+
 @pytest.mark.parametrize("short", ["Pastrnak was suspended indefinitely by the NHL pending a hearing.",
                                    "Pastrnak was suspended for the remainder of the regular season."])
 def test_long_suspension_note_stays_at_zero(monkeypatch, tmp_path, short):

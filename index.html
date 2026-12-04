@@ -276,6 +276,8 @@
 // section 19) unless a tenth forward fills it, and an empty UTL is room for either (handoff 499)
 const SLOTS = { F: 9, D: 6, G: 2 };
 const OUT = new Set(["OUT", "INJURY_RESERVE", "SUSPENSION"]);
+// ESPN's suspension tag left on after he has dressed since: he isn't out (handoff 965)
+const isOut = p => OUT.has(p.injury) && !(p.injury === "SUSPENSION" && p.cr_why && p.cr_why.susp_stale);
 // tgive, tget: Trade check's picks, so the timed reload doesn't wipe a half-built trade (findings 240)
 const SAVED = ["team", "who", "sort", "dir", "pos", "left", "healthy", "addfa", "allcols", "tgive", "tget", "view"];
 const CHECKS = ["left", "healthy", "addfa", "allcols"];
@@ -384,7 +386,7 @@ function fits(p, pos) {
 }
 // The picked team's active, healthy players
 function myPlayers() {
-  return state.data.players.filter(p => String(p.team_id) === state.team && !p.ir && !OUT.has(p.injury));
+  return state.data.players.filter(p => String(p.team_id) === state.team && !p.ir && !isOut(p));
 }
 const onMyTeam = p => state.team !== "" && String(p.team_id) === state.team;
 // Nights this player plays on which one of my slots for his group would otherwise sit empty
@@ -945,7 +947,7 @@ function renderUpgrades() {
   // next to the best free agent at his position for the rest of the week. Held moves (2 on Monday, keep the other 5) cover these and goalie streams.
   const OUT = ["OUT", "INJURY_RESERVE", "SUSPENSION"];
   // the whole roster outside the IR slot: myPlayers() already leaves out the injured (findings 181)
-  const outs = roster.filter(p => p.pos !== "G" && !p.ir && (OUT.includes(p.injury) || (p.sat_last && p.dfo_out !== false && p.games_left > 0)));
+  const outs = roster.filter(p => p.pos !== "G" && !p.ir && (isOut(p) || (p.sat_last && p.dfo_out !== false && p.games_left > 0)));
   const swapSubs = new Set(), swapDrops = new Set(), dropped = new Set(), planFor = new Map();  // drop -> the card that drops him (handoff 647)
   // Activate from IR's drop keeps his spot for the IR player, not for a free agent (handoff 723)
   if (actDrop) planFor.set(actDrop.id, `Activate from IR: drop him to make room for ${irHealthy.map(p => p.name).join(", ")}`);

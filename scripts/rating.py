@@ -4170,6 +4170,7 @@ def add_ratings(players, espn_season, today, monday, starters=(), odds=None, inj
         return any(game_after(t, day, g["date"][:10], week_starts.get((g["team"], g["date"][:10])) or all_starts.get((g["team"], g["date"][:10])))
                    for g in by_player.get(pid, [])) \
             or any(game_after(t, day, d, week_starts.get((tm, d)) or all_starts.get((tm, d))) for d, tm in goalie_dates.get(pid, []))
+    stale_susp = set()  # ESPN ids whose suspension tag is stale (handoff 965)
     carried = carry_injury_notes(notes, stored_notes, {p["id"]: p.get("injury") for p in players}, played_since, today)
     if carried:
         print(f"Kept the last real injury note for {len(carried)} players whose note is now a bare status word")
@@ -4583,6 +4584,18 @@ def add_ratings(players, espn_season, today, monday, starters=(), odds=None, inj
                                       {d: st for (tm, d), st in week_starts.items() if tm == team})
             if one_game_over:
                 inj = SKATER_INJURY_CAP["DAY_TO_DAY"]
+            # ESPN's suspension tag left on after he has dressed since the note (live, else the last real one stored): the
+            # suspension is over, no cap (handoff 965, findings 5367: Kaiser, tagged from Nov 22, dressed Nov 29-Dec 3 at 0;
+            # Oct 9-Dec 3 played-since-tag 2 of 2 dressed, not 1 of 11)
+            susp_stale = False
+            if p.get("injury") == "SUSPENSION" and gl:
+                sn = notes.get(p["id"])
+                if not sn or PLACEHOLDER_NOTE.match(sn.get("short") or ""):
+                    sn = stored_notes.get(str(p["id"])) or sn
+                susp_stale = bool(sn and sn.get("date") and played_since(p["id"], str(sn["date"])))
+                if susp_stale:
+                    inj, long_caps = 1.0, None
+                    stale_susp.add(p["id"])
             # per-game caps by days to the game (IR, handoff 629) or by games left to serve (suspension, handoff 631)
             game_caps = None
             if p.get("injury") == "INJURY_RESERVE" and not (note and note["long"]):
@@ -4595,7 +4608,7 @@ def add_ratings(players, espn_season, today, monday, starters=(), odds=None, inj
                         inj, game_caps = IR_RETURN_CAP, None
             elif long_caps:
                 game_caps = "long"
-            elif p.get("injury") == "SUSPENSION" and p["id"] in notes and p["games_left"]:
+            elif p.get("injury") == "SUSPENSION" and not susp_stale and p["id"] in notes and p["games_left"]:
                 game_caps = suspension_caps(notes[p["id"]], team_dates.get(team, ()), p["games_left"],
                                             {d: st for (tm, d), st in week_starts.items() if tm == team})
                 # a long note with no stated length ("suspended indefinitely") keeps 0 (handoff 664)
@@ -5017,6 +5030,8 @@ def add_ratings(players, espn_season, today, monday, starters=(), odds=None, inj
                    "sog": f.get("std_shots"), "blk": f.get("std_blockedShots"), "gp": len(gl),
                    "last_fpg": prev[pid]["fp"] if pid in prev else None, "xfp": nhl_xfp(expected_fp(xg_now.get(pid), xg_prev.get(pid), p["pos"] == "D"), gl) if pid else None}
             why = {k: (round(v, 2) if isinstance(v, float) else v) for k, v in why.items()}
+            if p["id"] in stale_susp:
+                why["susp_stale"] = True  # dressed since ESPN's suspension note: no cap (handoff 965)
             if (prev.get(pid) or {}).get("season_label"):  # last season's line is from the season before (findings 234)
                 why["last_season"] = prev[pid]["season_label"]
             why["season_fpg"] = round(fpg_s, 2)  # the Season rating's points a game, its own ridge (findings 320 (2))
@@ -5221,7 +5236,8 @@ def add_ratings(players, espn_season, today, monday, starters=(), odds=None, inj
             p["cr_why"]["d_departed"] = gone
 
     # the top power-play D is out: the next one up gets his PP time this week, not in the Season number (findings 310 (5))
-    out = {p["nhl_id"] for p in players if p.get("nhl_id") and p.get("injury") in ("OUT", "INJURY_RESERVE", "SUSPENSION")}
+    out = {p["nhl_id"] for p in players if p.get("nhl_id") and p.get("injury") in ("OUT", "INJURY_RESERVE", "SUSPENSION")
+           and not (p.get("cr_why") or {}).get("susp_stale")}
     for pid, top in next_up_pp_d(by_player, team_games, out).items():
         p = by_nhl.get(pid)
         if p and p["cr_matched"]:
