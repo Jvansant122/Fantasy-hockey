@@ -84,6 +84,10 @@ SKATER_INJURY_CAP = {"OUT": 0.35, "INJURY_RESERVE": 0.15, "SUSPENSION": 0.0, "DA
 # (hunt14/dress2, findings 476, handoff 629); the week-level cap is the 2+ day one. Game today 0.05 -> 0.02 (handoff 966,
 # findings 5369): skaters shown 0.05 at the last run before 5 PM ET dressed 9 of 373 on main's data Oct 10-Dec 3 (2.4%)
 IR_DAY_CAPS = (0.02, 0.15, 0.25)
+# ... the game-day cap by run time (handoff 968, findings 5374): Oct 9-Dec 2, IR skaters at the game-day cap dressed 27 of
+# 550 at 6 AM, 24 of 506 at 9 AM, 14 of 537 at midday and 5 of 759 from 2-5 PM ET; Brier best at .05 / .05 / .03 / .02.
+# (ET hour before which, cap); IR_DAY_CAPS[0] from LATE_HOUR_ET on
+IR_TODAY_BY_HOUR = ((11, 0.05), (14, 0.03))
 # ... the game-day cap after his team's 2+ days off, on a run before REG_NEXT_SAME_DAY_UTC unless he is in Daily Faceoff's
 # lines (those have 816/911): 6 AM, Oct 12-Nov 19, fresh lines without him dressed 11 of 155 (7.1%; Oct 6.1%, Nov 7.9%)
 # vs 3.2% shown, no fresh lines 0 of 4; 0-1 days off 2.8% vs 3.4% (findings 4943-4945, 4947, handoffs 939, 941)
@@ -4828,8 +4832,10 @@ def add_ratings(players, espn_season, today, monday, starters=(), odds=None, inj
                 per_game[0] = min(per_game[0], ir_absent)
                 dress_next = per_game[0]
             if game_caps == "ir":
+                et_h = now_utc.astimezone(ET).hour
+                ir_caps = (next((c for h, c in IR_TODAY_BY_HOUR if et_h < h), IR_DAY_CAPS[0]),) + IR_DAY_CAPS[1:]  # 968
                 game_caps = None if practising else [
-                    (lambda k: max(IR_DAY_CAPS[k], word_floor) if k and word_floor is not None else IR_DAY_CAPS[k])(
+                    (lambda k: max(ir_caps[k], word_floor) if k and word_floor is not None else ir_caps[k])(
                         min((date.fromisoformat(d) - today).days, 2)) for d in wk_dates]
                 last_tg = max(team_dates.get(team) or [""])[:10]
                 if game_caps and wk_dates[0] == today.isoformat() and p.get("dfo_out") is not False and last_tg \
