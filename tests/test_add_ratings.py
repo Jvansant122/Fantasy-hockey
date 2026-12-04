@@ -2985,6 +2985,7 @@ def test_injured_reserve_caps_each_game_by_days_to_it(monkeypatch, tmp_path):
     p = _pasta4(monkeypatch, tmp_path, "INJURY_RESERVE", "IR")
     flat = None
     monkeypatch.setattr(rating, "IR_DAY_CAPS", (0.25, 0.25, 0.25))
+    monkeypatch.setattr(rating, "IR_TODAY_BY_HOUR", ())  # the run-time table (968) is part of the game-day cap
     flat = _pasta4(monkeypatch, tmp_path, "INJURY_RESERVE", "IR")
     assert p["cr_dress_next"] <= 0.15 + 1e-9 and p["cr_games"] < flat["cr_games"]
     assert p["cr_dress"] <= 0.25 + 1e-9
@@ -5347,3 +5348,51 @@ def test_in_reporter_lines_day_before_floored(monkeypatch, tmp_path):
     assert on["cr"] == pytest.approx(on["cr_fpg"] * on["cr_games"], abs=0.02)
     for kw in ({"src": "Last Game (Oct 9)"}, {"src": ""}, {"dfo": True}, {"dfo": None}, {"injury": "DAY_TO_DAY"}, {"day": 9}):
         assert run(0.9, **kw)["cr_dress_next"] == pytest.approx(run(0.0, **kw)["cr_dress_next"], abs=1e-9), kw
+
+
+@pytest.mark.parametrize("status", ["OUT", "INJURY_RESERVE"])
+def test_out_or_ir_capped_tonight_on_an_afternoon_run(monkeypatch, tmp_path, status):
+    """Handoff 967 (findings 5370): ESPN OUT or IR on a run at 2 PM ET or later, his game tonight still ahead: tonight at
+    most LATE_OUT_IR_CAP, past every news floor; in Daily Faceoff's lines at most OUT_IR_IN_LINES_NEXT[1]; a firm return
+    call, a morning run and a later game keep theirs."""
+    from datetime import datetime, timezone
+    assert rating.LATE_OUT_IR_CAP == 0.02 and rating.LATE_HOUR_ET == 14
+    fake = lambda: FakeSession(missed={1: {len(PAST) - 1}})
+    base_news = {"fetched": "2026-10-09T15:30Z", "roster-moves": {}, "injuries": {}}
+    prac = {**base_news, "recent": {"1": [{"ts": "2026-10-09T15:00:00", "cat": "inj", "f": ["full"]}]}}
+
+    def run(hour, dfo_out=None, news=base_news, start="2026-10-09T23:00:00Z", src="Jane Reporter"):
+        monkeypatch.setattr(rating, "utcnow", lambda: datetime(2026, 10, 9, hour, tzinfo=timezone.utc))  # EDT: UTC-4
+        p = dict(espn(101, "Auston Matthews", "TOR", "C", injury=status), dfo_out=dfo_out, dfo_src=src,
+                 **({"today_start": start} if start else {}))
+        return rate(monkeypatch, tmp_path, [p], fake=fake(), dfo_news={**news, "fetched": f"2026-10-09T{hour - 1}:30Z"})["Auston Matthews"]
+    noon, late = run(17, dfo_out=False, news=prac), run(19, dfo_out=False, news=prac)
+    assert noon["cr_dress_next"] >= rating.OUT_IR_IN_LINES_NEXT[0] - 0.005  # 12-1 PM ET: the practising floor holds
+    assert late["cr_dress_next"] == pytest.approx(rating.OUT_IR_IN_LINES_NEXT[1], abs=0.005)
+    assert late["cr_why"]["late_cap"] == {"cap": rating.OUT_IR_IN_LINES_NEXT[1]}
+    assert late["cr"] == pytest.approx(late["cr_fpg"] * late["cr_games"], abs=0.02)
+    assert late["cr_games"] - late["cr_dress_next"] == pytest.approx(noon["cr_games"] - noon["cr_dress_next"], abs=0.03)
+    copy = run(19, dfo_out=False, news=prac, src="Last Game (Oct 8)")  # handoff 969: a copy of the last lines isn't news
+    assert copy["cr_dress_next"] <= rating.LATE_OUT_IR_CAP + 1e-9 and copy["cr_why"]["late_cap"] == {"cap": 0.02}
+    off = run(19)
+    assert off["cr_dress_next"] <= rating.LATE_OUT_IR_CAP + 1e-9 and off["cr_why"]["late_cap"] == {"cap": 0.02}
+    assert "late_cap" not in run(17)["cr_why"] and "late_cap" not in run(19, start=None)["cr_why"]
+    firm = {**base_news, "injuries": {"1": {"ts": "2026-10-09T18:00:00", "firm": True}}}
+    back = run(19, dfo_out=False, news=firm)
+    assert back["cr_why"].get("line_change") == "return" and "late_cap" not in back["cr_why"]
+    assert back["cr_dress_next"] > 0.5
+
+
+def test_ir_game_day_cap_follows_the_run_time(monkeypatch, tmp_path):
+    """Handoff 968 (findings 5374): an IR skater's game-day cap is .05 before 11 AM ET, .03 until 2 PM ET and
+    IR_DAY_CAPS[0] after; a later game keeps the 1+ day caps."""
+    from datetime import datetime, timezone
+    assert rating.IR_TODAY_BY_HOUR == ((11, 0.05), (14, 0.03)) and rating.IR_DAY_CAPS[0] == 0.02
+    monkeypatch.setattr(rating, "IR_RESTED_TODAY_CAP", 0.0)  # the rested-team lift (939) is its own rule
+
+    def run(hour):  # Oct 9 is EDT: UTC-4
+        monkeypatch.setattr(rating, "utcnow", lambda: datetime(2026, 10, 9, hour, tzinfo=timezone.utc))
+        p = dict(espn(101, "Auston Matthews", "TOR", "C", injury="INJURY_RESERVE"), today_start="2026-10-09T23:00:00Z")
+        return rate(monkeypatch, tmp_path, [p])["Auston Matthews"]
+    got = [run(h)["cr_dress_next"] for h in (12, 14, 15, 17, 18, 21)]
+    assert got == pytest.approx([0.05, 0.05, 0.03, 0.03, 0.02, 0.02], abs=0.001)

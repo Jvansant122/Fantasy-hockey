@@ -84,6 +84,10 @@ SKATER_INJURY_CAP = {"OUT": 0.35, "INJURY_RESERVE": 0.15, "SUSPENSION": 0.0, "DA
 # (hunt14/dress2, findings 476, handoff 629); the week-level cap is the 2+ day one. Game today 0.05 -> 0.02 (handoff 966,
 # findings 5369): skaters shown 0.05 at the last run before 5 PM ET dressed 9 of 373 on main's data Oct 10-Dec 3 (2.4%)
 IR_DAY_CAPS = (0.02, 0.15, 0.25)
+# ... the game-day cap by run time (handoff 968, findings 5374): Oct 9-Dec 2, IR skaters at the game-day cap dressed 27 of
+# 550 at 6 AM, 24 of 506 at 9 AM, 14 of 537 at midday and 5 of 759 from 2-5 PM ET; Brier best at .05 / .05 / .03 / .02.
+# (ET hour before which, cap); IR_DAY_CAPS[0] from LATE_HOUR_ET on
+IR_TODAY_BY_HOUR = ((11, 0.05), (14, 0.03))
 # ... the game-day cap after his team's 2+ days off, on a run before REG_NEXT_SAME_DAY_UTC unless he is in Daily Faceoff's
 # lines (those have 816/911): 6 AM, Oct 12-Nov 19, fresh lines without him dressed 11 of 155 (7.1%; Oct 6.1%, Nov 7.9%)
 # vs 3.2% shown, no fresh lines 0 of 4; 0-1 days off 2.8% vs 3.4% (findings 4943-4945, 4947, handoffs 939, 941)
@@ -187,6 +191,13 @@ IR_ABSENT_TODAY_CAP = 0.05
 # and no recent illness note: that game at most this (handoff 933, findings 4668: Oct 20-Nov 16 last run the day before,
 # 88 rows shown 12.25 in all, 2 dressed; the 16 shown .3+ all sat; Brier .0517 -> .0223)
 OUT_TOMORROW_CAP = 0.05
+# ESPN OUT or IR on a run at or after LATE_HOUR_ET with his game tonight still to start: tonight at most this, past every
+# news floor, unless Daily Faceoff has a firm return / in-the-lines call; in Daily Faceoff's lines without one, at most
+# OUT_IR_IN_LINES_NEXT[1] (handoff 967, findings 5370: Oct 11-Dec 3 runs 2 PM ET or later, IR 1,629 rows shown 85.2,
+# 11 dressed, Brier 20.62 -> 8.98; OUT 706 rows shown 20.7, 1 dressed, Brier 2.31 -> 1.56; Fiala 0.65 and Faber 0.90
+# on Nov 10 both sat)
+LATE_HOUR_ET = 14
+LATE_OUT_IR_CAP = 0.02
 # a long ESPN note that is only week-to-week, only a timeline, or only LTIR: per-game caps (game today or tomorrow, game 2+
 # days after the run) instead of 0. Week-to-week / timeline-only long notes dressed 0.04-0.21, LTIR 0.01-0.13
 # (hunt14/returns, findings 489; handoff 657)
@@ -4184,6 +4195,7 @@ def add_ratings(players, espn_season, today, monday, starters=(), odds=None, inj
                    for g in by_player.get(pid, [])) \
             or any(game_after(t, day, d, week_starts.get((tm, d)) or all_starts.get((tm, d))) for d, tm in goalie_dates.get(pid, []))
     stale_susp = set()  # ESPN ids whose suspension tag is stale (handoff 965)
+    late_caps = {}  # ESPN id -> tonight's cap on an afternoon run, ESPN OUT or IR (handoff 967)
     carried = carry_injury_notes(notes, stored_notes, {p["id"]: p.get("injury") for p in players}, played_since, today)
     if carried:
         print(f"Kept the last real injury note for {len(carried)} players whose note is a bare status word or missing from the feed")
@@ -4820,8 +4832,10 @@ def add_ratings(players, espn_season, today, monday, starters=(), odds=None, inj
                 per_game[0] = min(per_game[0], ir_absent)
                 dress_next = per_game[0]
             if game_caps == "ir":
+                et_h = now_utc.astimezone(ET).hour
+                ir_caps = (next((c for h, c in IR_TODAY_BY_HOUR if et_h < h), IR_DAY_CAPS[0]),) + IR_DAY_CAPS[1:]  # 968
                 game_caps = None if practising else [
-                    (lambda k: max(IR_DAY_CAPS[k], word_floor) if k and word_floor is not None else IR_DAY_CAPS[k])(
+                    (lambda k: max(ir_caps[k], word_floor) if k and word_floor is not None else ir_caps[k])(
                         min((date.fromisoformat(d) - today).days, 2)) for d in wk_dates]
                 last_tg = max(team_dates.get(team) or [""])[:10]
                 if game_caps and wk_dates[0] == today.isoformat() and p.get("dfo_out") is not False and last_tg \
@@ -4958,6 +4972,20 @@ def add_ratings(players, espn_season, today, monday, starters=(), odds=None, inj
             if later_floor:
                 per_game = [per_game[0]] + [max(q, min(RETURN_LATER_FLOOR, game_caps[i] if game_caps else 1.0))
                                             for i, q in enumerate(per_game[1:], 1)]
+            # ESPN OUT or IR, an afternoon run, his game tonight still ahead (handoff 967): past the floors above
+            late_cap = None
+            # (a free agent's game tonight after the first puck too, for the lineup sums)
+            if p.get("injury") in ("OUT", "INJURY_RESERVE") and per_game and wk_dates and wk_dates[0] == today.isoformat() \
+                    and ((p.get("today_start") and not game_started(p)) if not skip else tonight_ahead) \
+                    and now_utc.astimezone(ET).hour >= LATE_HOUR_ET \
+                    and not (lc and not lc["cap"] and lc["k"] in ("return", "in", "likely")):
+                # ... the in-lines tier only for a reporter's or DFO Projections' lines, not a "Last Game" copy (969,
+                # findings 5384: 2-5 PM, copies or day-old lines without return news 0 of 7 dressed, same-day lines 4 of 4)
+                late_cap = OUT_IR_IN_LINES_NEXT[1] if (p.get("dfo_out") is False or ir_lines) and named_src else LATE_OUT_IR_CAP
+                per_game = [min(per_game[0], late_cap)] + per_game[1:]
+                dress_next = per_game[0]
+                if not skip:
+                    late_caps[p["id"]] = late_cap
             out_idx = list(range(skip)) + list(range(skip + own_n, gn))  # his team's games that aren't his
             all_dates = wk_dates
             lead_q = [per_game[i] for i in out_idx] if per_game else []
@@ -5006,6 +5034,10 @@ def add_ratings(players, espn_season, today, monday, starters=(), odds=None, inj
                 line_floor = DFO_LINEUP_NEXT if in_lines else dfo_in_lines_floor(boost_q) if dfo_in else None  # 844, 850
                 if caps and line_floor is not None and not (lc and lc["cap"]):  # the idle cap mustn't clip the lines' floor (817, 913)
                     caps[0] = max(caps[0], line_floor)
+                if late_cap is not None and caps and not skip:  # past every floor above (967)
+                    caps[0] = min(caps[0], late_cap)
+                if late_cap is not None and skip and lead_caps:
+                    lead_caps[0] = min(lead_caps[0], late_cap)
                 week_rows.append({"p": p, "pid": pid, "team": espn_team if traded else gl[-1]["team"], "isD": gl[-1].get("pos") == "D",
                                   "dates": wk_dates, "per_game": list(per_game), "before": list(per_game), "caps": caps,
                                   "missed": missed, "after_trip": trips[skip:skip + own_n], "j0": skip,
@@ -5046,6 +5078,8 @@ def add_ratings(players, espn_season, today, monday, starters=(), odds=None, inj
             why = {k: (round(v, 2) if isinstance(v, float) else v) for k, v in why.items()}
             if p["id"] in stale_susp:
                 why["susp_stale"] = True  # dressed since ESPN's suspension note: no cap (handoff 965)
+            if p["id"] in late_caps:
+                why["late_cap"] = {"cap": late_caps[p["id"]]}  # ESPN OUT or IR on an afternoon run (handoff 967)
             if (prev.get(pid) or {}).get("season_label"):  # last season's line is from the season before (findings 234)
                 why["last_season"] = prev[pid]["season_label"]
             why["season_fpg"] = round(fpg_s, 2)  # the Season rating's points a game, its own ridge (findings 320 (2))
