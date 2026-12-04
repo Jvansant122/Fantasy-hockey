@@ -81,8 +81,9 @@ NAMED_START_DAYS = 7
 # skaters (findings section 58): injured players still dress for some of the week, unless the note says it's a long absence
 SKATER_INJURY_CAP = {"OUT": 0.35, "INJURY_RESERVE": 0.15, "SUSPENSION": 0.0, "DAY_TO_DAY": 0.5}
 # IR, game today / tomorrow / 2+ days after the run: dressed 0.05 / 0.07 / 0.19, players come off IR during the week
-# (hunt14/dress2, findings 476, handoff 629); the week-level cap is the 2+ day one
-IR_DAY_CAPS = (0.05, 0.15, 0.25)
+# (hunt14/dress2, findings 476, handoff 629); the week-level cap is the 2+ day one. Game today 0.05 -> 0.02 (handoff 966,
+# findings 5369): skaters shown 0.05 at the last run before 5 PM ET dressed 9 of 373 on main's data Oct 10-Dec 3 (2.4%)
+IR_DAY_CAPS = (0.02, 0.15, 0.25)
 # ... the game-day cap after his team's 2+ days off, on a run before REG_NEXT_SAME_DAY_UTC unless he is in Daily Faceoff's
 # lines (those have 816/911): 6 AM, Oct 12-Nov 19, fresh lines without him dressed 11 of 155 (7.1%; Oct 6.1%, Nov 7.9%)
 # vs 3.2% shown, no fresh lines 0 of 4; 0-1 days off 2.8% vs 3.4% (findings 4943-4945, 4947, handoffs 939, 941)
