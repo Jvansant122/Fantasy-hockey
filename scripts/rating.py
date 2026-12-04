@@ -5023,7 +5023,8 @@ def add_ratings(players, espn_season, today, monday, starters=(), odds=None, inj
                                   if later_floor else None,
                                   # a news floor never takes the lines' own floor away (a 0.85 day-ahead return under the 0.95
                                   # in-lines floor tripped P9, Nov 9)
-                                  "floor0": max(lc["q"], line_floor or 0.0) if lc and not lc["cap"] else None if lc else
+                                  # ... nor the IR in-lines floor (Carlsson, Dec 3: soft return 0.65 under ir_lines 0.8)
+                                  "floor0": max(lc["q"], line_floor or 0.0, news_floor or 0.0) if lc and not lc["cap"] else None if lc else
                                   max([f for f in (line_floor, news_floor) if f is not None], default=None),
                                   })
             why = {"toi5": f.get("l5_toi"), "toi": f.get("std_toi") if gl else None, "pp5": f.get("l5_pptoi"),
