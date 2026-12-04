@@ -158,6 +158,7 @@ STATUS_SEVERITY = {"DAY_TO_DAY": 0, "OUT": 1, "SUSPENSION": 1, "INJURY_RESERVE":
 # ESPN injury feed's status words -> fantasy statuses, for notes on players outside the data (findings 241 (5))
 FEED_STATUS = {"Day-To-Day": "DAY_TO_DAY", "Out": "OUT", "Suspension": "SUSPENSION", "Injured Reserve": "INJURY_RESERVE"}
 INJURY_NOTES_DAYS = 60
+NOTE_MISSING_DAYS = 3  # a note missing from the short version of ESPN's feed: the stored one, seen within 3 days
 # a one-game OUT note ('won't play Thursday') is stale once his team has played after it: ESPN moves him to day-to-day
 # the next morning (findings 236)
 ONE_GAME_OUT = re.compile(r"(?:won't|will not|not) (?:play|suit up|dress)|will miss|ruled out (?:for|of)", re.I)
@@ -2570,6 +2571,17 @@ def carry_injury_notes(notes, stored, status, played_since, today):
                       "listed": note.get("date")}  # the bare word's own time (handoff 616)
         old["seen"] = today.isoformat()
         swapped.add(aid)
+    # ESPN's injury feed comes in two versions, one ~20 players short (Duchene, Mantha, Domi missing on every other run
+    # Dec 1-4: 0.1-0.2 shown, then 0): a player ESPN still lists, his note in the feed within NOTE_MISSING_DAYS and not
+    # played since, keeps that note (a day-to-day note goes stale too fast to carry, as above)
+    for aid, st in status.items():
+        old = stored.get(str(aid))
+        if not st or aid in notes or not old or old.get("status") == "DAY_TO_DAY" \
+                or str(old.get("seen") or "")[:10] < (today - timedelta(days=NOTE_MISSING_DAYS)).isoformat() \
+                or played_since(aid, str(old.get("date") or "")):
+            continue
+        notes[aid] = {"athlete_id": aid, "name": old.get("name"), **{k: old.get(k) for k in ("date", "short", "long")}}
+        swapped.add(aid)
     return swapped
 
 
@@ -4173,7 +4185,7 @@ def add_ratings(players, espn_season, today, monday, starters=(), odds=None, inj
     stale_susp = set()  # ESPN ids whose suspension tag is stale (handoff 965)
     carried = carry_injury_notes(notes, stored_notes, {p["id"]: p.get("injury") for p in players}, played_since, today)
     if carried:
-        print(f"Kept the last real injury note for {len(carried)} players whose note is now a bare status word")
+        print(f"Kept the last real injury note for {len(carried)} players whose note is a bare status word or missing from the feed")
     goalie_inj, goalie_gone, goalie_lift = {}, set(), {}
     for p in players:
         if p["pos"] == "G" and p.get("injury") in INJURY_DRESS:

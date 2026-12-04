@@ -4591,6 +4591,7 @@ def test_out_or_ir_in_daily_faceoff_lines_floors_next_game(monkeypatch, tmp_path
     assert tl["cr_dress_next"] < rating.OUT_IR_IN_LINES_NEXT[0] - 0.05
     surgery = [{"athlete_id": 101, "short": "Matthews will undergo surgery.", "long": "", "date": "2026-10-08T12:00Z"}]
     assert "ir_lines" not in matthews(injuries=surgery)["cr_why"]
+    rating.INJURY_NOTES.unlink(missing_ok=True)  # the surgery note was stored and would fill in for a feed with none
     # handoff 946: a reporter's lines for a game today raise the no-news floor to 0.7; not for a later game
     rep = matthews(src="Jane Reporter")
     assert rep["cr_dress_next"] == pytest.approx(rating.OUT_IR_IN_REPORTER_LINES_TODAY, abs=0.005)
