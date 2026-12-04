@@ -1,5 +1,5 @@
 {
-"fetched": "2026-12-04T19:26Z",
+"fetched": "2026-12-04T19:48Z",
 "general": {},
 "goalie-start": {
 "8473575": {
@@ -41,10 +41,6 @@
 "8479361": {
 "day": "thursday",
 "ts": "2026-12-03T15:49:16"
-},
-"8479979": {
-"day": "tuesday",
-"ts": "2026-12-01T19:34:43"
 },
 "8480981": {
 "day": "friday",
@@ -97,10 +93,6 @@
 "n:alex nedeljkovic:SJS": {
 "day": "thursday",
 "ts": "2026-12-03T16:24:15"
-},
-"n:carter hart:VGK": {
-"day": "tuesday",
-"ts": "2026-12-01T19:26:43"
 },
 "n:daniil tarasov:DET": {
 "day": "thursday",
@@ -563,13 +555,15 @@
 "ts": "2026-11-21T15:59:37"
 },
 "8475913": {
+"day": "friday",
 "indefinite": false,
+"nc": true,
 "nf": [
-"dtd"
+"practice"
 ],
 "season": false,
 "surgery": false,
-"ts": "2026-11-30T20:24:52"
+"ts": "2026-12-04T19:33:20"
 },
 "8476278": {
 "indefinite": false,
@@ -2405,19 +2399,17 @@
 "ts": "2026-11-14T23:32:42"
 },
 "8480748": {
-"day": "thursday",
 "indefinite": false,
 "indefinite_ts": "2026-11-17T19:32:01",
 "nf": [
+"ir",
 "out",
-"practice"
+"ret"
 ],
-"prac": true,
 "season": false,
-"soft": true,
 "surgery": false,
 "tl": 21,
-"ts": "2026-12-03T15:56:21"
+"ts": "2026-12-04T19:39:06"
 },
 "8480762": {
 "indefinite": false,
@@ -4442,20 +4434,10 @@
 }
 },
 "line-matches": {
-"8474102": {
-"day": "tuesday",
-"lc": "in",
-"ts": "2026-12-01T19:35:18"
-},
 "8475462": {
 "day": "tuesday",
 "lc": "in",
 "ts": "2026-12-01T19:52:10"
-},
-"8476278": {
-"day": "tuesday",
-"lc": "out",
-"ts": "2026-12-01T19:35:39"
 },
 "8476624": {
 "day": "tuesday",
@@ -5607,6 +5589,13 @@
 "dtd"
 ],
 "ts": "2026-11-30T20:24:52"
+},
+{
+"cat": "inj",
+"f": [
+"limited"
+],
+"ts": "2026-12-04T19:33:20"
 }
 ],
 "8476312": [
@@ -9748,6 +9737,15 @@
 ],
 "tl": 21,
 "ts": "2026-12-03T15:56:21"
+},
+{
+"cat": "inj",
+"f": [
+"out",
+"ret"
+],
+"tl": 21,
+"ts": "2026-12-04T19:39:06"
 }
 ],
 "8480800": [
