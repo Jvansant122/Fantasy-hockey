@@ -459,6 +459,32 @@ def test_lineup_cuts_keep_the_dfo_floor(monkeypatch, tmp_path):
             assert p["cr_games"] == pytest.approx(p["games_left"] * p["cr_dress"], abs=0.02)
 
 
+def test_lineup_step_keeps_every_floor_the_details_claim(monkeypatch, tmp_path):
+    """Leo Carlsson, Dec 3: IR in Daily Faceoff's lines with practising news (0.8 floor) and a soft-return item (0.65 floor);
+    a lineup cut pushed him down and only the 0.65 came back, under the 0.8 his details claimed. Whatever mix of floors and
+    cuts, the next game never sits under a floor in his details (premerge_diff.claimed_bounds)."""
+    from datetime import date, datetime, timezone
+    from test_add_ratings import FakeSession, PAST, MONDAY, espn, rating
+    import premerge_diff
+    monkeypatch.setattr(rating, "INJURY_LOG", tmp_path / "injury_log.jsonl")
+    monkeypatch.setattr(rating, "utcnow", lambda: datetime(2026, 10, 9, 16, tzinfo=timezone.utc))
+    monkeypatch.setattr(rating.requests, "Session", lambda: FakeSession(missed={1: {len(PAST) - 1}}))
+    prac = {"1": [{"ts": "2026-10-09T15:00:00", "cat": "inj", "f": ["full"]}]}
+    soft = {"1": {"ts": "2026-10-09T03:00:00", "soft": True, "prac": False, "day": "friday", "days": ["friday"]}}
+    for injuries in ({}, soft):
+        for cut in (False, True):
+            news = {"fetched": "2026-10-09T15:30Z", "roster-moves": {}, "recent": prac, "injuries": injuries}
+            with monkeypatch.context() as m:
+                if cut:
+                    m.setattr(rating, "displaced_skaters", lambda *a, **k: {1: (0.3, "R")})
+                p = dict(espn(101, "Auston Matthews", "TOR", "C", injury="INJURY_RESERVE"), dfo_out=False,
+                         dfo_src="Last Game (Oct 8)", today_start="2026-10-09T23:00:00Z")
+                rating.add_ratings([p], 2027, date(2026, 10, 9), MONDAY, [], dfo_news=news)
+            lo, hi = premerge_diff.claimed_bounds(p)
+            assert lo == rating.OUT_IR_IN_LINES_NEXT[0] and (p["cr_why"].get("line_change") == "soft") == bool(injuries)
+            assert p["cr_dress_next"] >= lo - 0.005, (bool(injuries), cut, p["cr_dress_next"], p["cr_why"])
+
+
 # ---------------------------------------------------------------- cards: Activate from IR's drop isn't offered a replacement (723)
 def _activate_vs_drop_list(page):
     return page.evaluate("""() => {
