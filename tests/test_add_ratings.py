@@ -459,6 +459,20 @@ def test_injured_starter_hands_starts_to_backup(monkeypatch):
     assert hurt[1] == 0 and hurt[2] == pytest.approx(4.0)
 
 
+def test_call_up_with_week_starts_keeps_a_season_share():
+    """A healthy call-up with no starts and no prior whom the Week expects to start keeps a Season share above 0 while the
+    starter is out (rule G4, Nabokov COL Dec 7)."""
+    model = rating.Model()
+    hist = [(f"2026-10-{d:02d}", 1 if i % 4 else 2) for i, d in enumerate(range(1, 21, 2))]
+    dates = ["2026-10-22", "2026-10-24", "2026-10-26", "2026-10-28"]
+    sea = {}
+    exp = rating.goalie_starts(model, "TOR", [1, 2, 3], {"TOR": hist}, {1: 50, 2: 32}, dates, date(2026, 10, 22),
+                               season_share=sea, injury={1: 0.0})
+    assert exp[3] > 0
+    assert 0 < sea[3] <= rating.GOALIE_SEASON_FLOOR
+    assert sea[2] > sea[3]
+
+
 def test_no1_rests_on_back_to_backs_still_ahead(monkeypatch):
     """The no. 1 is counted for fewer starts on a back-to-back still ahead, and slightly more on his ordinary nights
     (findings 231, handoffs 133 and 190)."""
@@ -1434,6 +1448,7 @@ def test_early_prior_when_last_seasons_partner_left(monkeypatch):
     model = rating.Model()
     def share(prev, cap, goalies=(1, 2)):
         monkeypatch.setattr(rating, "PRIOR_TOP_CAP", cap)
+        monkeypatch.setattr(rating, "GOALIE_SEASON_FLOOR", 0.0)  # the Week-starts floor (rule G4) has its own test
         s = {}
         rating.goalie_starts(model, "BOS", list(goalies), {"BOS": [("2026-10-08", 1)]}, prev, ["2026-10-10"], date(2026, 10, 10), season_share=s)
         return s

@@ -3609,6 +3609,14 @@ def goalie_starts(model, team, goalies, starts_by_team, prev_starts, game_dates,
         likely = max(p, key=p.get)
         log.append((day, likely if p[likely] > 0.5 else None))
         prev_p = p
+    # a healthy goalie the Week expects to start keeps at least min(his share of this week's games, GOALIE_SEASON_FLOOR)
+    # of the rest of the season, like the save% and age floors: a call-up with no starts and no prior (Nabokov COL, Dec 7,
+    # starter out) got Week starts but a Season of 0 (rule G4)
+    ahead = sum(d >= today.isoformat() for d in game_dates)
+    if season_share is not None and ahead:
+        for gid in cands:
+            if injury.get(gid, 1.0) > 0 and exp[gid] > 0:
+                season_share[gid] = max(season_share.get(gid, 0.0), min(exp[gid] / ahead, GOALIE_SEASON_FLOOR))
     return exp
 
 
