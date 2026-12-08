@@ -174,10 +174,11 @@ OUT_TODAY_CAP = 0.03
 # a regular (dressed his team's last game, no ESPN status) whom Daily Faceoff's fresh lines leave out of tonight's game: dressed
 # 4 of 45 live, Oct 8-15 (findings 509 (5), handoff 696); tonight's game only
 DFO_ABSENT_TODAY_CAP = 0.15
-# ... on a run before REG_NEXT_SAME_DAY_UTC, lines with no named source, a regular the model has at DFO_ABSENT_MORNING_MIN+:
-# at most DFO_ABSENT_MORNING_CAP instead (handoff 964, findings 5323-5324). Main's 6 AM runs Oct 19-Nov 19, regulars shown
-# .85+ the evening before and capped at .15: 19 dressed 7 (37%); Brier .280 -> .233 at .35 (.239 at .45); midday unchanged
-DFO_ABSENT_MORNING_CAP, DFO_ABSENT_MORNING_MIN = 0.35, 0.85
+# ... except one who dressed his team's last game (no ESPN status), at every run: at most DFO_ABSENT_PLAYED_CAP; one who sat
+# it keeps DFO_ABSENT_TODAY_CAP (handoff 974, findings 5484: last pre-puck runs Nov 17-Dec 7, played last game 9 of 23
+# dressed, Brier .256 -> .223 and .322 -> .251 held out by halves; sat it 4 of 26). Extends handoff 964's morning .35
+# (findings 5323-5324: 6 AM runs Oct 19-Nov 19, regulars at .85+ capped at .15 dressed 7 of 19)
+DFO_ABSENT_PLAYED_CAP = 0.35
 # ... also for a healthy scratch (sat his team's last game, no ESPN status) left out of the day's lines (a run at or after
 # REG_NEXT_SAME_DAY_UTC) when a reporter or DFO Projections posted them, not a "Last Game" copy: 12:40 runs Nov 1-19, 35 shown
 # over the cap, 12.9 shown vs 2 dressed, Brier sum 5.255 -> 2.188, both halves; the same group under Last Game copies was
@@ -4822,9 +4823,8 @@ def add_ratings(players, espn_season, today, monday, starters=(), odds=None, inj
                 # ... a regular left out of a reporter's lines on a morning run is halved below instead (952)
                 or (same_day and named_src))  # 942
             dfo_in = p.get("dfo_out") is False and bool(gl) and bool(tg) and not sat_last and not p.get("injury")  # handoff 721
-            # a morning run, lines with no named source leaving out a regular the model has at .85+: DFO_ABSENT_MORNING_CAP (964)
-            absent_cap = DFO_ABSENT_MORNING_CAP if dfo_absent and not sat_last and not same_day and not named_src \
-                and per_game and per_game[0] >= DFO_ABSENT_MORNING_MIN else DFO_ABSENT_TODAY_CAP
+            # dressed his team's last game: DFO_ABSENT_PLAYED_CAP at every run (handoffs 964, 974); sat it: the 0.15 cap (942)
+            absent_cap = DFO_ABSENT_TODAY_CAP if sat_last else DFO_ABSENT_PLAYED_CAP
             if dfo_absent and per_game and \
                     ((p.get("today_start") and not game_started(p)) if not skip else (wk_dates[0] == today.isoformat() and tonight_ahead)):
                 per_game[0] = min(per_game[0], absent_cap)

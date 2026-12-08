@@ -3639,9 +3639,9 @@ def test_teammate_inputs_reach_the_kept_games_forecast(monkeypatch, tmp_path):
 
 
 def test_regular_left_out_of_tonights_dfo_lines_is_capped_tonight(monkeypatch, tmp_path):
-    """Handoff 696: a regular with no ESPN status whom Daily Faceoff's fresh lines leave out: tonight's game at most 0.15,
-    later games unchanged; nothing once his game has started or when the lines have him. A midday run: handoff 964's
-    morning cap has its own test."""
+    """Handoffs 696, 974: a regular with no ESPN status who dressed his team's last game, whom Daily Faceoff's fresh lines
+    leave out: tonight's game at most DFO_ABSENT_PLAYED_CAP, later games unchanged; nothing once his game has started or
+    when the lines have him."""
     from datetime import datetime, timezone
     monkeypatch.setattr(rating, "utcnow", lambda: datetime(2026, 10, 9, 17, tzinfo=timezone.utc))
 
@@ -3649,26 +3649,30 @@ def test_regular_left_out_of_tonights_dfo_lines_is_capped_tonight(monkeypatch, t
         p = dict(espn(101, "Auston Matthews", "TOR", "C"), today_start=start, dfo_out=dfo_out)
         return rate(monkeypatch, tmp_path, [p])["Auston Matthews"]
     out, inl = matthews("2026-10-09T23:00:00Z", True), matthews("2026-10-09T23:00:00Z", None)
-    assert out["cr_dress_next"] <= rating.DFO_ABSENT_TODAY_CAP + 1e-9 < inl["cr_dress_next"]
+    assert out["cr_dress_next"] <= rating.DFO_ABSENT_PLAYED_CAP + 1e-9 < inl["cr_dress_next"]
     assert out["cr_games"] == pytest.approx(inl["cr_games"] - inl["cr_dress_next"] + out["cr_dress_next"], abs=0.02)
     assert matthews("2026-10-09T15:00:00Z", True)["cr_games"] == matthews("2026-10-09T15:00:00Z", None)["cr_games"]
 
 
-def test_regular_out_of_morning_lines_with_no_source_keeps_a_morning_cap(monkeypatch, tmp_path):
-    """Handoff 964: before 16:30 UTC, lines with no named source leaving out a regular the model has at .85+: tonight at
-    most DFO_ABSENT_MORNING_CAP, not DFO_ABSENT_TODAY_CAP; under .85, or from 16:30 UTC, the 0.15 cap as before."""
+def test_regular_out_of_lines_who_played_last_game_keeps_a_higher_cap(monkeypatch, tmp_path):
+    """Handoffs 964, 974 (findings 5484): lines with no named source leaving out a skater with no ESPN status who dressed
+    his team's last game: tonight at most DFO_ABSENT_PLAYED_CAP (.35) at every run, morning or midday, whatever the model
+    had him at; one who sat the last game keeps DFO_ABSENT_TODAY_CAP (.15)."""
     from datetime import datetime, timezone
-    assert rating.DFO_ABSENT_TODAY_CAP < rating.DFO_ABSENT_MORNING_CAP < 0.5
+    assert (rating.DFO_ABSENT_TODAY_CAP, rating.DFO_ABSENT_PLAYED_CAP) == (0.15, 0.35)
 
-    def matthews(hour, dfo_out=True):
+    def matthews(hour, dfo_out=True, fake=None, **kw):
         monkeypatch.setattr(rating, "utcnow", lambda: datetime(2026, 10, 9, hour, tzinfo=timezone.utc))
-        p = dict(espn(101, "Auston Matthews", "TOR", "C"), today_start="2026-10-09T23:30:00Z", dfo_out=dfo_out)
-        return rate(monkeypatch, tmp_path, [p])["Auston Matthews"]["cr_dress_next"]
-    assert matthews(11, None) > 0.85  # the model's own chance
-    assert rating.DFO_ABSENT_TODAY_CAP + 0.05 < matthews(11) <= rating.DFO_ABSENT_MORNING_CAP + 1e-9
-    assert matthews(17) <= rating.DFO_ABSENT_TODAY_CAP + 1e-9  # the day's lines are in: the old cap
-    monkeypatch.setattr(rating, "DFO_ABSENT_MORNING_MIN", 1.01)  # a skater under the bar keeps the old cap
-    assert matthews(11) <= rating.DFO_ABSENT_TODAY_CAP + 1e-9
+        p = dict(espn(101, "Auston Matthews", "TOR", "C"), today_start="2026-10-09T23:30:00Z", dfo_out=dfo_out, **kw)
+        return rate(monkeypatch, tmp_path, [p], fake=fake)["Auston Matthews"]["cr_dress_next"]
+    assert matthews(11, None) > 0.85 and matthews(17, None) > 0.85  # the model's own chance
+    for hour in (11, 17):
+        assert rating.DFO_ABSENT_TODAY_CAP + 0.05 < matthews(hour) <= rating.DFO_ABSENT_PLAYED_CAP + 1e-9
+    monkeypatch.setattr(rating, "SCRATCH_ABSENT_LOGIT", 0.0)  # a scratch left out again has his own shift (818)
+    sat = FakeSession(missed={1: {len(PAST) - 1}})
+    # sat the last game, left out of a reporter's lines once the day's lines are in (942): the .15 cap
+    assert matthews(17, None, sat, dfo_src="Jane Reporter") > rating.DFO_ABSENT_TODAY_CAP + 0.05
+    assert matthews(17, fake=sat, dfo_src="Jane Reporter") <= rating.DFO_ABSENT_TODAY_CAP + 1e-9
 
 
 def test_daily_faceoff_line_change_sets_tonight_and_the_next_games(monkeypatch, tmp_path):
@@ -5356,9 +5360,7 @@ def test_regular_left_out_of_reporter_lines_on_a_morning_run_halved(monkeypatch,
     assert run(src="DFO Projections")["cr_dress_next"] == pytest.approx(rep["cr_dress_next"], abs=1e-9)
     for kw in ({"src": "Last Game (Oct 8)"}, {"src": ""}, {"hour": 17}, {"src": "Last Game (Oct 8)", "hour": 17}):
         r = run(**kw)
-        # handoff 964: before 16:30 UTC, lines with no named source keep the morning cap for a .85+ regular
-        cap = rating.DFO_ABSENT_MORNING_CAP if kw.get("hour", 11) < 16 and q >= rating.DFO_ABSENT_MORNING_MIN \
-            else rating.DFO_ABSENT_TODAY_CAP
+        cap = rating.DFO_ABSENT_PLAYED_CAP  # played his team's last game (handoffs 964, 974)
         assert r["cr_dress_next"] <= cap + 1e-9 and "reg_absent_morning" not in r["cr_why"], kw
 
 
