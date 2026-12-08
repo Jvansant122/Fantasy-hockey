@@ -557,6 +557,10 @@ REG_NEXT_LOGIT, REG_NEXT_CAP, REG_NEXT_MIN_BOOST, REG_NEXT_RANGE = 0.8, 0.97, 0.
 # (handoff 973, findings 5480: last pre-puck runs Nov 17-Dec 7, 866 rows shown 799.0 dressed 853; held out by halves
 # squared error 12.30 -> 9.92 and 5.26 -> 3.08)
 GAMEDAY_REG_RANGE = (0.7, 0.97)
+# ... from GAMEDAY_LOWBOOST_MIN when his boost_dress is under REG_NEXT_MIN_BOOST (handoff 975, findings 5488: 6 AM-noon runs
+# Nov 17-Dec 7, low-boost skaters who dressed the last game shown .70-.90: 130 rows, 111.7 shown vs 110 dressed, the floor
+# raised squared error 16.17 -> 18.92, worse in both halves; .90-.97 still gains)
+GAMEDAY_LOWBOOST_MIN = 0.9
 # ... and once the day's lines are in (a run at or after REG_NEXT_SAME_DAY_UTC, his next game today) straight to the cap
 # (handoff 930, findings 4651: Oct 20-Nov 15 noon and evening same-day rows 111, shown .84, all 111 dressed)
 REG_NEXT_SAME_DAY_UTC = (16, 30)
@@ -5327,7 +5331,9 @@ def add_ratings(players, espn_season, today, monday, starters=(), odds=None, inj
         if (w.get("boost_dress") or 0.0) >= REG_NEXT_MIN_BOOST and REG_NEXT_RANGE[0] <= q < REG_NEXT_RANGE[1]:
             lifted = REG_NEXT_CAP if same_day_lines and p.get("today_start") \
                 else 1 / (1 + math.exp(-(logit(q) + REG_NEXT_LOGIT)))  # his next game today, the day's lines in (930)
-        if p.get("today_start") and GAMEDAY_REG_RANGE[0] <= q < GAMEDAY_REG_RANGE[1]:  # game day, any boost_dress (973)
+        lo = GAMEDAY_REG_RANGE[0] if (w.get("boost_dress") or 0.0) >= REG_NEXT_MIN_BOOST \
+            else max(GAMEDAY_REG_RANGE[0], GAMEDAY_LOWBOOST_MIN)  # handoff 975
+        if p.get("today_start") and lo <= q < GAMEDAY_REG_RANGE[1]:  # game day (973)
             lifted = max(lifted, REG_NEXT_CAP)
         if same_day_lines and p.get("today_start") and p.get("dfo_out") is False:  # in tonight's lines, any skater (931)
             lifted, top = max(lifted, IN_LINES_SAME_DAY_FLOOR), max(top, IN_LINES_SAME_DAY_FLOOR)  # 0.98 over the 0.97 (956)

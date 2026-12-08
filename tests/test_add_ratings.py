@@ -4920,8 +4920,9 @@ def test_healthy_skater_who_dressed_last_game_at_the_cap_on_game_day(monkeypatch
     today, goes to 0.97 at any run, whatever his boost_dress; a game on a later day, one who sat the last game, an injured
     one and one left out of Daily Faceoff's lines don't."""
     from datetime import datetime, timezone
-    assert rating.GAMEDAY_REG_RANGE == (0.7, 0.97)
+    assert rating.GAMEDAY_REG_RANGE == (0.7, 0.97) and rating.GAMEDAY_LOWBOOST_MIN == 0.9
     monkeypatch.setattr(rating, "REG_NEXT_MIN_BOOST", 1.1)  # out of the 928 group: the lift doesn't need boost_dress
+    # ... from .70 here (GAMEDAY_LOWBOOST_MIN set below); 975's higher bar is checked at the end
     monkeypatch.setattr(rating, "utcnow", lambda: datetime(2026, 10, 9, 11, tzinfo=timezone.utc))  # a morning run
     monkeypatch.setattr(rating, "HEALTHY_REG_LOGIT", -1.5)  # bring the fake league's regular under 0.97
     gaps = lambda: FakeSession(missed={1: set(range(len(PAST) - 6, len(PAST) - 1))})
@@ -4931,6 +4932,7 @@ def test_healthy_skater_who_dressed_last_game_at_the_cap_on_game_day(monkeypatch
     monkeypatch.setattr(rating, "GAMEDAY_REG_RANGE", (1.0, 1.0))
     off = run(me())
     monkeypatch.setattr(rating, "GAMEDAY_REG_RANGE", (0.7, 0.97))
+    monkeypatch.setattr(rating, "GAMEDAY_LOWBOOST_MIN", 0.7)
     q = off["cr_dress_next"]
     if not 0.7 <= q < 0.97:
         pytest.skip(f"fake league's regular shown {q}")
@@ -4941,6 +4943,12 @@ def test_healthy_skater_who_dressed_last_game_at_the_cap_on_game_day(monkeypatch
     assert "reg_next" not in run(me(), FakeSession(missed={1: {len(PAST) - 1}}))["cr_why"]
     assert "reg_next" not in run(me(injury="DAY_TO_DAY"))["cr_why"]
     assert "reg_next" not in run([{**me()[0], "dfo_out": True}])["cr_why"]
+    # handoff 975 (findings 5488): under REG_NEXT_MIN_BOOST the lift starts at GAMEDAY_LOWBOOST_MIN (.90), not .70
+    monkeypatch.setattr(rating, "GAMEDAY_LOWBOOST_MIN", q + 0.01)
+    assert run(me())["cr_dress_next"] == pytest.approx(q, abs=0.005)  # low boost, shown under the bar: kept
+    monkeypatch.setattr(rating, "REG_NEXT_MIN_BOOST", 0.0)  # the same skater in the high-boost group: lifted from .70
+    monkeypatch.setattr(rating, "REG_NEXT_LOGIT", 0.0)
+    assert run(me())["cr_dress_next"] == pytest.approx(0.97, abs=0.005)
 
 
 @pytest.mark.parametrize("sat", [True, False])
