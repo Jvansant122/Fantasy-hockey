@@ -4884,6 +4884,7 @@ def test_regular_lift_goes_to_cap_once_the_days_lines_are_in(monkeypatch, tmp_pa
     caps); a morning run or a game on a later day keeps +0.8."""
     from datetime import datetime, timezone
     assert rating.REG_NEXT_SAME_DAY_UTC == (16, 30)
+    monkeypatch.setattr(rating, "GAMEDAY_REG_RANGE", (1.0, 1.0))  # the game-day lift (973) has its own test
     monkeypatch.setattr(rating, "REG_NEXT_RANGE", (0.0, 1.0))
     monkeypatch.setattr(rating, "HEALTHY_REG_LOGIT", -3.0)  # bring the fake league's regular under 0.9
     gaps = lambda: FakeSession(missed={1: set(range(len(PAST) - 6, len(PAST) - 1))})
@@ -4908,6 +4909,34 @@ def test_regular_lift_goes_to_cap_once_the_days_lines_are_in(monkeypatch, tmp_pa
                                                            fake=gaps())["Auston Matthews"]
     assert lined(False)["cr_dress_next"] == pytest.approx(0.98, abs=0.005)
     assert lined(None)["cr_dress_next"] < 0.94 and lined(False, None)["cr_dress_next"] < 0.94
+
+
+def test_healthy_skater_who_dressed_last_game_at_the_cap_on_game_day(monkeypatch, tmp_path):
+    """Handoff 973 (findings 5480): a skater with no ESPN tag who dressed his team's last game, shown 0.70-0.97 for a game
+    today, goes to 0.97 at any run, whatever his boost_dress; a game on a later day, one who sat the last game, an injured
+    one and one left out of Daily Faceoff's lines don't."""
+    from datetime import datetime, timezone
+    assert rating.GAMEDAY_REG_RANGE == (0.7, 0.97)
+    monkeypatch.setattr(rating, "REG_NEXT_MIN_BOOST", 1.1)  # out of the 928 group: the lift doesn't need boost_dress
+    monkeypatch.setattr(rating, "utcnow", lambda: datetime(2026, 10, 9, 11, tzinfo=timezone.utc))  # a morning run
+    monkeypatch.setattr(rating, "HEALTHY_REG_LOGIT", -1.5)  # bring the fake league's regular under 0.97
+    gaps = lambda: FakeSession(missed={1: set(range(len(PAST) - 6, len(PAST) - 1))})
+    me = lambda start="2026-10-09T23:00:00Z", **kw: [{**espn(101, "Auston Matthews", "TOR", "C", **kw),
+                                                      **({"today_start": start} if start else {})}]
+    run = lambda players, fake=None: rate(monkeypatch, tmp_path, players, fake=fake or gaps())["Auston Matthews"]
+    monkeypatch.setattr(rating, "GAMEDAY_REG_RANGE", (1.0, 1.0))
+    off = run(me())
+    monkeypatch.setattr(rating, "GAMEDAY_REG_RANGE", (0.7, 0.97))
+    q = off["cr_dress_next"]
+    if not 0.7 <= q < 0.97:
+        pytest.skip(f"fake league's regular shown {q}")
+    on = run(me())
+    assert on["cr_dress_next"] == pytest.approx(0.97, abs=0.005) and on["cr_why"]["reg_next"] > 0
+    assert on["cr_games"] == pytest.approx(off["cr_games"] + on["cr_dress_next"] - q, abs=0.02)
+    assert run(me(None))["cr_dress_next"] < 0.965
+    assert "reg_next" not in run(me(), FakeSession(missed={1: {len(PAST) - 1}}))["cr_why"]
+    assert "reg_next" not in run(me(injury="DAY_TO_DAY"))["cr_why"]
+    assert "reg_next" not in run([{**me()[0], "dfo_out": True}])["cr_why"]
 
 
 @pytest.mark.parametrize("sat", [True, False])
