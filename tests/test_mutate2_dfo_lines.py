@@ -72,9 +72,9 @@ def test_free_agent_left_out_tonight_counts_capped_in_tonights_sums(monkeypatch,
         return next(r for r in seen if r["p"] is p)
     out, none = bolduc(True), bolduc(None)
     tonight = lambda r: [o for o in r["others"] if o[0] == "2026-10-09"]
-    assert tonight(none) and tonight(none)[0][1] > rating.DFO_ABSENT_TODAY_CAP
+    assert tonight(none) and tonight(none)[0][1] > rating.DFO_ABSENT_PLAYED_CAP
     (_, q, c, _, _), = tonight(out)
-    assert q <= rating.DFO_ABSENT_TODAY_CAP + 1e-9 and c <= rating.DFO_ABSENT_TODAY_CAP + 1e-9
+    assert q <= rating.DFO_ABSENT_PLAYED_CAP + 1e-9 and c <= rating.DFO_ABSENT_PLAYED_CAP + 1e-9  # played last game (974)
 
 
 def _cut(old_next, dress=0.9, n=3, cut=0.12, floor=None):
