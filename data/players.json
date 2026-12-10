@@ -4,7 +4,7 @@
  "first_start": "2026-12-11T00:00:00Z",
  "stats_missing": 0,
  "g_unlisted": {},
- "updated_utc": "2026-12-10T20:45:05Z",
+ "updated_utc": "2026-12-10T20:45:06Z",
  "team": "New York Mess",
  "matchup_period": 11,
  "matchup_weeks": 1,
@@ -26210,6 +26210,83 @@
    "cr_season_pct": 61
   },
   {
+   "id": 4588165,
+   "name": "Lukas Dostal",
+   "team": "ANA",
+   "games": 4,
+   "games_left": 3,
+   "light": 1,
+   "light_left": 1,
+   "nights": [
+    71,
+    73,
+    75,
+    76
+   ],
+   "games_next2": 5,
+   "today_start": "2026-12-11T00:00:00Z",
+   "pos": "G",
+   "slots": [
+    "G"
+   ],
+   "owner": "freeagent",
+   "team_id": null,
+   "ir": false,
+   "bench": false,
+   "injury": null,
+   "owned": 14.9,
+   "adp": 229.1,
+   "gp": 17,
+   "ppg": 1.62,
+   "cur_ppg": 0.61,
+   "last_ppg": 2.61,
+   "last_gp": 55,
+   "proj_ppg": 2.68,
+   "clears": null,
+   "dfo_out": null,
+   "proj_ppg_pre": 2.68,
+   "cr_g_nights": {
+    "73": 0.31,
+    "75": 0.72,
+    "76": 0.48
+   },
+   "cr": 2.61,
+   "cr_fpg": 1.72,
+   "cr_season": 0.96,
+   "proj_gp": 41,
+   "cr_games": 1.51,
+   "cr_dress": null,
+   "cr_dress_next": null,
+   "sat_last": false,
+   "cr_matched": true,
+   "nhl_id": 8480843,
+   "cr_why": {
+    "exp_starts": 1.51,
+    "team_games": 3,
+    "share10": 0.6,
+    "n10": 10,
+    "tonight": {
+     "starting": false,
+     "status": "Unconfirmed",
+     "odds": 6.0
+    },
+    "own_pps": 1.57,
+    "g_season_share": 0.46,
+    "season_pps": 1.92,
+    "line": {
+     "win_prob": 0.4,
+     "pps": 1.57
+    },
+    "sched": -0.06,
+    "gs": 17,
+    "p_today": 0.31,
+    "p_today_pre": 0.31,
+    "week_scale": 0.8
+   },
+   "cr_pct": 85,
+   "cr_season_pct": 70
+  },
+  {
    "id": 4576894,
    "name": "Arturs Silovs",
    "team": "PIT",
@@ -26280,7 +26357,7 @@
     "p_today_pre": 1.0,
     "week_scale": 0.8
    },
-   "cr_pct": 86,
+   "cr_pct": 85,
    "cr_season_pct": 78
   },
   {
@@ -26597,7 +26674,7 @@
     "p_today_pre": 0.0,
     "week_scale": 0.8
    },
-   "cr_pct": 85,
+   "cr_pct": 84,
    "cr_season_pct": 86
   },
   {
