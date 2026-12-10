@@ -4557,6 +4557,7 @@ def test_unconfirmed_projected_starter_gets_better_odds_tonight(monkeypatch, tmp
     starts = {"2026-10-09": "2026-10-09T23:00:00Z", "2026-10-11": "2026-10-11T23:00:00Z"}
 
     monkeypatch.setattr(rating, "DFO_LEADER_BACK_LOGIT", 0.0)  # Woll ties for the lead after Stolarz's start (handoff 925)
+    monkeypatch.setattr(rating, "DFO_CHANGE_PICK_UNTIL", 0)  # 8 AM-noon change picks (handoff 977) have their own test
 
     def go(status, hour):
         monkeypatch.setattr(rating.requests, "Session", lambda: FakeSession(starts=starts))
@@ -4795,6 +4796,7 @@ def test_unconfirmed_backup_pick_gets_bigger_push_early(monkeypatch, tmp_path):
     the leader keeps x1.65; under 8 h the backup pick gets x6 (handoff 923) and the leader x3.32."""
     monkeypatch.setattr(rating, "UNTAGGED_START_CAP", 1.0)  # the untagged-goalie caps (944, 945) have their own test
     monkeypatch.setattr(rating, "UNTAGGED_ONE_DAY_OFF_CAP", 1.0)
+    monkeypatch.setattr(rating, "DFO_CHANGE_PICK_UNTIL", 0)  # 8 AM-noon change picks (977) have their own test
     from datetime import datetime, timezone
     starts = {"2026-10-09": "2026-10-09T23:00:00Z", "2026-10-11": "2026-10-11T23:00:00Z"}
 
@@ -4827,10 +4829,12 @@ def test_unconfirmed_backup_pick_gets_bigger_push_early(monkeypatch, tmp_path):
 @pytest.mark.usefixtures("whole_goalie_nights")
 def test_morning_unconfirmed_pick_repeat_weaker_change_stronger(monkeypatch, tmp_path):
     """Handoff 976: before 8 AM ET, Daily Faceoff's plain pick who started his team's last game gets his odds x e^-0.35,
-    a pick of the other goalie x e^+0.35, the team's total kept; from 8 AM the odds are 922's alone."""
+    a pick of the other goalie x e^+0.35, the team's total kept. Handoff 977: from 8 AM to noon only the change pick keeps
+    its x e^+0.35; from noon the odds are 922's alone."""
     monkeypatch.setattr(rating, "UNTAGGED_START_CAP", 1.0)
     monkeypatch.setattr(rating, "UNTAGGED_ONE_DAY_OFF_CAP", 1.0)
     monkeypatch.setattr(rating, "dfo_pick_is_backup", lambda who, roster, seq: False)
+    monkeypatch.setattr(rating, "DFO_PICK_ODDS", ((8, 1.65), (0, 1.65)))  # one odds at any hour, so only 976/977 differ
     from datetime import datetime, timezone
     starts = {"2026-10-09": "2026-10-09T23:00:00Z", "2026-10-11": "2026-10-11T23:00:00Z"}
 
@@ -4845,10 +4849,11 @@ def test_morning_unconfirmed_pick_repeat_weaker_change_stronger(monkeypatch, tmp
 
     odds = lambda q: q / (1 - q)
     k = rating.DFO_MORNING_PICK_LOGIT
-    shown = {}
+    shown, mids = {}, {}
     for g in ("Joseph Woll", "Anthony Stolarz"):
-        late, early = go(g, 12), go(g, 10)  # 8 AM and 6 AM EDT, both 8 h+ before the puck
+        late, early, mid = go(g, 16), go(g, 10), go(g, 12)  # noon, 6 AM and 8 AM EDT
         assert late[g]["tonight"]["odds"] == rating.DFO_PICK_ODDS[0][1]
+        mids[g] = mid[g]["tonight"]["odds"] / late[g]["tonight"]["odds"]
         shown[g] = early[g]["tonight"]["odds"] / late[g]["tonight"]["odds"]
         assert odds(early[g]["p_today"]) / odds(late[g]["p_today"]) == pytest.approx(shown[g], rel=0.05)
         assert sum(w["p_today"] for w in early.values()) == pytest.approx(sum(w["p_today"] for w in late.values()), abs=0.01)
@@ -4856,6 +4861,7 @@ def test_morning_unconfirmed_pick_repeat_weaker_change_stronger(monkeypatch, tmp
     other = ({"Joseph Woll", "Anthony Stolarz"} - {last}).pop()
     assert shown[last] == pytest.approx(math.exp(-k), rel=0.02)  # DFO carrying last game's starter over
     assert shown[other] == pytest.approx(math.exp(k), rel=0.02)  # DFO naming a change
+    assert mids[last] == 1 and mids[other] == pytest.approx(math.exp(k), rel=0.02)  # 8 AM-noon: the change pick only
 
 
 def test_regular_who_dressed_last_game_lifted_next(monkeypatch, tmp_path):
