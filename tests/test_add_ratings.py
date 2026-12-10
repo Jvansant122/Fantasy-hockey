@@ -4824,6 +4824,40 @@ def test_unconfirmed_backup_pick_gets_bigger_push_early(monkeypatch, tmp_path):
     assert early_b[back]["p_today"] + early_b[lead]["p_today"] == pytest.approx(1, abs=0.01)
 
 
+@pytest.mark.usefixtures("whole_goalie_nights")
+def test_morning_unconfirmed_pick_repeat_weaker_change_stronger(monkeypatch, tmp_path):
+    """Handoff 976: before 8 AM ET, Daily Faceoff's plain pick who started his team's last game gets his odds x e^-0.35,
+    a pick of the other goalie x e^+0.35, the team's total kept; from 8 AM the odds are 922's alone."""
+    monkeypatch.setattr(rating, "UNTAGGED_START_CAP", 1.0)
+    monkeypatch.setattr(rating, "UNTAGGED_ONE_DAY_OFF_CAP", 1.0)
+    monkeypatch.setattr(rating, "dfo_pick_is_backup", lambda who, roster, seq: False)
+    from datetime import datetime, timezone
+    starts = {"2026-10-09": "2026-10-09T23:00:00Z", "2026-10-11": "2026-10-11T23:00:00Z"}
+
+    def go(goalie, hour):
+        monkeypatch.setattr(rating.requests, "Session", lambda: FakeSession(starts=starts))
+        monkeypatch.setattr(rating, "INJURY_LOG", tmp_path / f"log_{goalie}_{hour}.jsonl")
+        monkeypatch.setattr(rating, "utcnow", lambda: datetime(2026, 10, 9, hour, tzinfo=timezone.utc))
+        players = [espn(111, "Joseph Woll", "TOR", "G"), espn(112, "Anthony Stolarz", "TOR", "G")]
+        games = [{"team": "TOR", "goalie": goalie, "status": "Unconfirmed"}] if goalie else []
+        rating.add_ratings(players, 2027, TODAY, MONDAY, [{"date": "2026-10-09", "games": games}])
+        return {p["name"]: p["cr_why"] for p in players}
+
+    odds = lambda q: q / (1 - q)
+    k = rating.DFO_MORNING_PICK_LOGIT
+    shown = {}
+    for g in ("Joseph Woll", "Anthony Stolarz"):
+        late, early = go(g, 12), go(g, 10)  # 8 AM and 6 AM EDT, both 8 h+ before the puck
+        assert late[g]["tonight"]["odds"] == rating.DFO_PICK_ODDS[0][1]
+        shown[g] = early[g]["tonight"]["odds"] / late[g]["tonight"]["odds"]
+        assert odds(early[g]["p_today"]) / odds(late[g]["p_today"]) == pytest.approx(shown[g], rel=0.05)
+        assert sum(w["p_today"] for w in early.values()) == pytest.approx(sum(w["p_today"] for w in late.values()), abs=0.01)
+    last = "Joseph Woll" if (len(PAST) - 1) % 2 == 0 else "Anthony Stolarz"  # goalie_row: Woll starts the even games
+    other = ({"Joseph Woll", "Anthony Stolarz"} - {last}).pop()
+    assert shown[last] == pytest.approx(math.exp(-k), rel=0.02)  # DFO carrying last game's starter over
+    assert shown[other] == pytest.approx(math.exp(k), rel=0.02)  # DFO naming a change
+
+
 def test_regular_who_dressed_last_game_lifted_next(monkeypatch, tmp_path):
     """Handoff 928 (findings 4648): a regular (boost_dress 0.7+) who dressed his team's last game, with no status or week
     news, shown 0.3-0.9 for his next game gets +0.8 on its logit, capped at 0.97; P4 holds; one who sat the last game,
