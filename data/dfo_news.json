@@ -1,5 +1,5 @@
 {
-"fetched": "2026-12-10T17:41Z",
+"fetched": "2026-12-10T18:48Z",
 "general": {
 "8476459": {
 "cat": "General",
@@ -43,6 +43,10 @@
 "8478499": {
 "day": "tuesday",
 "ts": "2026-12-08T18:00:39"
+},
+"8478872": {
+"day": "thursday",
+"ts": "2026-12-10T17:48:57"
 },
 "8479361": {
 "day": "tuesday",
@@ -92,10 +96,6 @@
 "day": "tuesday",
 "ts": "2026-12-08T17:12:11"
 },
-"8482447": {
-"day": "monday",
-"ts": "2026-12-07T18:03:52"
-},
 "8482661": {
 "day": "tuesday",
 "ts": "2026-12-08T17:01:20"
@@ -113,8 +113,8 @@
 "ts": "2026-12-09T18:43:00"
 },
 "n:daniil tarasov:DET": {
-"day": "wednesday",
-"ts": "2026-12-08T17:11:31"
+"day": "friday",
+"ts": "2026-12-10T18:09:03"
 },
 "n:darcy kuemper:LAK": {
 "day": "wednesday",
@@ -133,8 +133,8 @@
 "ts": "2026-12-08T16:45:10"
 },
 "n:logan thompson:WSH": {
-"day": "monday",
-"ts": "2026-12-07T22:07:54"
+"day": "thursday",
+"ts": "2026-12-10T18:42:49"
 },
 "n:nico daws:WPG": {
 "day": "thursday",
@@ -1027,17 +1027,16 @@
 "ts": "2026-09-28T21:31:11"
 },
 "8477220": {
-"day": "monday",
+"day": "thursday",
+"exp_ret": true,
 "indefinite": false,
 "indefinite_ts": "2026-11-12T19:19:50",
 "nf": [
-"practice"
+"ret"
 ],
-"prac": true,
 "season": false,
-"soft": true,
 "surgery": false,
-"ts": "2026-11-30T17:31:01"
+"ts": "2026-12-10T18:41:15"
 },
 "8477402": {
 "day": "tuesday",
@@ -1408,30 +1407,26 @@
 "ts": "2026-10-13T22:18:10"
 },
 "8477951": {
-"day": "tuesday",
+"day": "thursday",
+"gtd": true,
 "indefinite": false,
 "nf": [
-"out",
-"practice"
+"gtd"
 ],
-"prac": true,
 "season": false,
-"soft": true,
 "surgery": false,
-"tl": 30,
-"ts": "2026-12-08T18:40:30"
+"ts": "2026-12-10T18:44:19"
 },
 "8477955": {
+"day": "thursday",
 "indefinite": false,
+"nc": true,
 "nf": [
-"ir",
-"out"
+"practice"
 ],
-"out_w": true,
 "season": false,
 "surgery": false,
-"tl": 70.0,
-"ts": "2026-10-25T17:07:00"
+"ts": "2026-12-10T17:43:05"
 },
 "8477956": {
 "indefinite": false,
@@ -2347,13 +2342,13 @@
 },
 "8480009": {
 "indefinite": false,
-"ir_new": true,
 "nf": [
-"ir"
+"out"
 ],
 "season": false,
 "surgery": false,
-"ts": "2026-12-08T18:53:53"
+"tl": 135.0,
+"ts": "2026-12-10T18:13:20"
 },
 "8480012": {
 "day": "thursday",
@@ -3303,6 +3298,15 @@
 "season": false,
 "surgery": false,
 "ts": "2026-10-26T22:32:45"
+},
+"8482142": {
+"day": "thursday",
+"indefinite": false,
+"nf": [],
+"pr": true,
+"season": false,
+"surgery": false,
+"ts": "2026-12-10T18:18:21"
 },
 "8482145": {
 "day": "wednesday",
@@ -4411,17 +4415,17 @@
 "ts": "2026-12-04T17:50:22"
 },
 "8485406": {
-"day": "tuesday",
+"day": "friday",
 "ill": true,
 "indefinite": false,
 "nf": [
 "illness",
-"out"
+"ret"
 ],
-"out_w": true,
 "season": false,
+"soft": true,
 "surgery": false,
-"ts": "2026-12-08T23:34:24"
+"ts": "2026-12-10T18:19:03"
 },
 "8485414": {
 "day": "thursday",
@@ -4847,11 +4851,6 @@
 "lc": "in",
 "ts": "2026-12-09T16:27:00"
 },
-"8485385": {
-"day": "monday",
-"lc": "in",
-"ts": "2026-12-07T18:12:24"
-},
 "8485554": {
 "day": "thursday",
 "lc": "in",
@@ -4861,11 +4860,6 @@
 "day": "tuesday",
 "lc": "in",
 "ts": "2026-12-09T00:33:46"
-},
-"n:braeden cootes:VAN": {
-"day": "monday",
-"lc": "in",
-"ts": "2026-12-07T18:12:24"
 },
 "n:landon slaggert:CHI": {
 "day": "thursday",
@@ -6707,6 +6701,13 @@
 "ret"
 ],
 "ts": "2026-11-30T17:31:01"
+},
+{
+"cat": "inj",
+"f": [
+"ret"
+],
+"ts": "2026-12-10T18:41:15"
 }
 ],
 "8477320": [
@@ -7529,6 +7530,24 @@
 ],
 "tl": 30,
 "ts": "2026-12-08T18:40:30"
+},
+{
+"cat": "inj",
+"f": [
+"gtd"
+],
+"ts": "2026-12-10T18:44:19"
+}
+],
+"8477955": [
+{
+"cat": "inj",
+"f": [
+"full",
+"limited",
+"ret"
+],
+"ts": "2026-12-10T17:43:05"
 }
 ],
 "8477956": [
@@ -8843,6 +8862,13 @@
 "up"
 ],
 "ts": "2026-12-04T17:01:43"
+},
+{
+"cat": "move",
+"f": [
+"down"
+],
+"ts": "2026-12-10T17:32:31"
 }
 ],
 "8479371": [
@@ -9489,14 +9515,6 @@
 {
 "cat": "move",
 "f": [
-"down",
-"up"
-],
-"ts": "2026-10-26T18:35:46"
-},
-{
-"cat": "move",
-"f": [
 "down"
 ],
 "ts": "2026-10-27T23:58:48"
@@ -9526,6 +9544,14 @@
 "cat": "inj",
 "f": [],
 "ts": "2026-12-08T18:53:53"
+},
+{
+"cat": "inj",
+"f": [
+"out"
+],
+"tl": 135.0,
+"ts": "2026-12-10T18:13:20"
 }
 ],
 "8480012": [
@@ -11402,14 +11428,6 @@
 {
 "cat": "move",
 "f": [
-"down",
-"up"
-],
-"ts": "2026-10-26T18:36:33"
-},
-{
-"cat": "move",
-"f": [
 "up"
 ],
 "ts": "2026-12-03T18:47:06"
@@ -11454,6 +11472,13 @@
 "down"
 ],
 "ts": "2026-11-25T16:35:33"
+}
+],
+"8482142": [
+{
+"cat": "inj",
+"f": [],
+"ts": "2026-12-10T18:18:21"
 }
 ],
 "8482145": [
@@ -14517,6 +14542,13 @@
 "out"
 ],
 "ts": "2026-12-08T23:34:24"
+},
+{
+"cat": "inj",
+"f": [
+"ret"
+],
+"ts": "2026-12-10T18:19:03"
 }
 ],
 "8485414": [
@@ -15370,10 +15402,10 @@
 },
 "8479362": {
 "cond": false,
-"down": false,
+"down": true,
 "team": "NJD",
-"ts": "2026-12-04T17:01:43",
-"up": true
+"ts": "2026-12-10T17:32:31",
+"up": false
 },
 "8479370": {
 "cond": false,
