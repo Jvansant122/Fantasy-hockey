@@ -4829,8 +4829,8 @@ def test_unconfirmed_backup_pick_gets_bigger_push_early(monkeypatch, tmp_path):
 @pytest.mark.usefixtures("whole_goalie_nights")
 def test_morning_unconfirmed_pick_repeat_weaker_change_stronger(monkeypatch, tmp_path):
     """Handoff 976: before 8 AM ET, Daily Faceoff's plain pick who started his team's last game gets his odds x e^-0.35,
-    a pick of the other goalie x e^+0.35, the team's total kept. Handoff 977: from 8 AM to noon only the change pick keeps
-    its x e^+0.35; from noon the odds are 922's alone."""
+    a pick of the other goalie x e^+0.35, the team's total kept. Handoffs 977/978: from 8 AM to 4 PM only the change pick
+    keeps its x e^+0.35; from 4 PM the odds are 922's alone."""
     monkeypatch.setattr(rating, "UNTAGGED_START_CAP", 1.0)
     monkeypatch.setattr(rating, "UNTAGGED_ONE_DAY_OFF_CAP", 1.0)
     monkeypatch.setattr(rating, "dfo_pick_is_backup", lambda who, roster, seq: False)
@@ -4851,7 +4851,7 @@ def test_morning_unconfirmed_pick_repeat_weaker_change_stronger(monkeypatch, tmp
     k = rating.DFO_MORNING_PICK_LOGIT
     shown, mids = {}, {}
     for g in ("Joseph Woll", "Anthony Stolarz"):
-        late, early, mid = go(g, 16), go(g, 10), go(g, 12)  # noon, 6 AM and 8 AM EDT
+        late, early, mid = go(g, 20), go(g, 10), go(g, 16)  # 4 PM, 6 AM and noon EDT
         assert late[g]["tonight"]["odds"] == rating.DFO_PICK_ODDS[0][1]
         mids[g] = mid[g]["tonight"]["odds"] / late[g]["tonight"]["odds"]
         shown[g] = early[g]["tonight"]["odds"] / late[g]["tonight"]["odds"]
@@ -4861,7 +4861,7 @@ def test_morning_unconfirmed_pick_repeat_weaker_change_stronger(monkeypatch, tmp
     other = ({"Joseph Woll", "Anthony Stolarz"} - {last}).pop()
     assert shown[last] == pytest.approx(math.exp(-k), rel=0.02)  # DFO carrying last game's starter over
     assert shown[other] == pytest.approx(math.exp(k), rel=0.02)  # DFO naming a change
-    assert mids[last] == 1 and mids[other] == pytest.approx(math.exp(k), rel=0.02)  # 8 AM-noon: the change pick only
+    assert mids[last] == 1 and mids[other] == pytest.approx(math.exp(k), rel=0.02)  # 8 AM-4 PM: the change pick only
 
 
 def test_regular_who_dressed_last_game_lifted_next(monkeypatch, tmp_path):
