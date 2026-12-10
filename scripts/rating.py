@@ -470,6 +470,11 @@ DFO_PICK_ODDS = ((8, 1.65), (0, 3.32))
 # .1685 (halves 4.9 / 4.75). The no. 1 and tied picks keep x1.65 (handoff 922, findings 4604). Under 8 h a backup pick gets
 # x6 for x3.32: last pre-puck runs, backup picks started 88% of 49 but showed 61%; Brier .1198 -> .1052 (handoff 923, findings 4605)
 DFO_PICK_BACKUP_ODDS = ((8, 4.8), (0, 6.0))
+# ...and on runs before 8 AM ET, a pick who started his team's last game is often DFO carrying him over (54% started, shown
+# .58), while a pick of anyone else is news (86% started, shown .76): his start logit -/+ this, the team's total kept
+# (handoff 976, findings 5529; build re-measure with partners renormalised, main's 5-8 AM runs Oct 13-Dec 9, 669 team-games:
+# all goalies' Brier .1701 -> .1678, before Nov 21 .1722 -> .1713, after .1666 -> .1619, night 2 .0847 -> .0790)
+DFO_MORNING_PICK_LOGIT, DFO_MORNING_HOUR = 0.35, 8
 LATER_GAME_TEMP = 0.8  # start logits for games 2+ ahead are scaled by this: the chained week runs overconfident (findings 134)
 # a goalie in his first 1-3 starts for a new team after a trade or claim: the team got him to play him, but his old-team
 # starts don't count, so he reads as a backup (next-game start 0.20 against 0.32 actual, findings 156)
@@ -4259,6 +4264,9 @@ def add_ratings(players, espn_season, today, monday, starters=(), odds=None, inj
             hours = (puck - now_utc).total_seconds() / 3600
             backup = dfo_pick_is_backup(who, rosters.get(team, []), starts_by_team.get(team, []))  # handoffs 922, 923
             m = next(m for h, m in (DFO_PICK_BACKUP_ODDS if backup else DFO_PICK_ODDS) if hours >= h)
+            prev_start = (starts_by_team.get(team) or [(None, None)])[-1][1]
+            if now_utc.astimezone(ET).hour < DFO_MORNING_HOUR and prev_start is not None:  # handoff 976
+                m = round(m * math.exp(-DFO_MORNING_PICK_LOGIT if prev_start == who else DFO_MORNING_PICK_LOGIT), 2)
             dfo_pick[team] = (who, m, hours >= DFO_PICK_ODDS[0][0])  # 8 h+ out (handoff 925)
     goalie_dfo, goalie_dfo_day = goalie_dfo_cuts(dfo_news, rosters, goalie_dates, confirmed, today)
     goalie_exp, goalie_today, goalie_season, goalie_nights = {}, {}, {}, {}
