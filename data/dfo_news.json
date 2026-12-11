@@ -1,5 +1,5 @@
 {
-"fetched": "2026-12-11T21:07Z",
+"fetched": "2026-12-11T22:11Z",
 "general": {
 "8473422": {
 "cat": "General",
@@ -117,7 +117,7 @@
 },
 "n:alex nedeljkovic:SJS": {
 "day": "friday",
-"ts": "2026-12-11T19:16:58"
+"ts": "2026-12-11T21:46:58"
 },
 "n:carter hart:VGK": {
 "day": "thursday",
@@ -146,10 +146,6 @@
 "n:nico daws:WPG": {
 "day": "thursday",
 "ts": "2026-12-10T15:35:52"
-},
-"n:pyotr kochetkov:CAR": {
-"day": "tuesday",
-"ts": "2026-12-08T21:47:44"
 },
 "n:sergei bobrovsky:TOR": {
 "day": "wednesday",
@@ -834,10 +830,14 @@
 },
 "8476874": {
 "indefinite": false,
-"nf": [],
+"nf": [
+"ir",
+"ret"
+],
 "season": false,
 "surgery": false,
-"ts": "2026-11-28T17:25:57"
+"tl": 30,
+"ts": "2026-12-11T21:10:50"
 },
 "8476875": {
 "day": "thursday",
@@ -2428,15 +2428,13 @@
 "ts": "2026-11-05T16:11:04"
 },
 "8480023": {
-"day": "thursday",
 "indefinite": false,
-"left": true,
 "nf": [
-"out"
+"dtd"
 ],
 "season": false,
 "surgery": false,
-"ts": "2026-12-11T04:29:43"
+"ts": "2026-12-11T22:02:23"
 },
 "8480028": {
 "day": "friday",
@@ -6320,6 +6318,14 @@
 "cat": "inj",
 "f": [],
 "ts": "2026-11-28T17:25:57"
+},
+{
+"cat": "inj",
+"f": [
+"ret"
+],
+"tl": 30,
+"ts": "2026-12-11T21:10:50"
 }
 ],
 "8476875": [
@@ -7474,6 +7480,13 @@
 "up"
 ],
 "ts": "2026-11-16T22:43:43"
+},
+{
+"cat": "move",
+"f": [
+"up"
+],
+"ts": "2026-12-11T22:01:43"
 }
 ],
 "8477839": [
@@ -9802,6 +9815,13 @@
 "out"
 ],
 "ts": "2026-12-11T04:29:43"
+},
+{
+"cat": "inj",
+"f": [
+"dtd"
+],
+"ts": "2026-12-11T22:02:23"
 }
 ],
 "8480028": [
@@ -15280,6 +15300,13 @@
 "up"
 ],
 "ts": "2026-12-10T16:10:31"
+},
+{
+"cat": "move",
+"f": [
+"down"
+],
+"ts": "2026-12-11T21:10:17"
 }
 ],
 "n:william stromgren:CGY": [
@@ -15485,7 +15512,7 @@
 "cond": false,
 "down": false,
 "team": "STL",
-"ts": "2026-11-16T22:43:43",
+"ts": "2026-12-11T22:01:43",
 "up": true
 },
 "8477831": {
@@ -17133,10 +17160,10 @@
 },
 "n:viking gustafsson nyberg:MIN": {
 "cond": false,
-"down": false,
+"down": true,
 "team": "MIN",
-"ts": "2026-12-10T16:10:31",
-"up": true
+"ts": "2026-12-11T21:10:17",
+"up": false
 },
 "n:william stromgren:CGY": {
 "cond": false,
