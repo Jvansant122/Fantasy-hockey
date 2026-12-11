@@ -101,6 +101,11 @@ DTD_MORNING_MID, DTD_MORNING_K = 0.75, 0.4
 # team is idle today (954, findings 4974: Oct 12-Nov 19, 83 rows shown 47.07, dressed 68; Brier Oct 4.95 -> 2.95, Nov 10.16 -> 9.56)
 DTD_IN_REPORTER_LINES_FLOOR = 0.75
 DTD_OUT_OF_REPORTER_LINES = 0.75  # 948: day-to-day, left out of a reporter's fresh lines (findings 4966: 22.3 shown, 13 dressed)
+# day-to-day, dressed his team's last game (the tag came after he played), shown .5+ for a game today: that game's odds x
+# e^DTD_PLAYED_LAST_LOGIT, after every floor, unless Daily Faceoff has a firm return / in / likely call (handoff 979, findings
+# 5543: main's last pre-puck runs Oct 13-Dec 10, 62 rows shown 45.8, 30 dressed; Brier .3155 -> .2626, before Nov 21
+# .2822 -> .2434, after .3909 -> .3062, better at the 6 AM, 9 AM, midday and 5 PM runs; DTD who sat last game 40 vs 41.0, left)
+DTD_PLAYED_LAST_LOGIT, DTD_PLAYED_LAST_MIN = -0.75, 0.5
 IR_OUT_OF_REPORTER_LINES_TOMORROW = 0.6  # 949: IR, team idle today, out of a reporter's lines for tomorrow (findings 4967: 13.69 shown, 5 dressed)
 REG_OUT_OF_REPORTER_LINES_TOMORROW = 0.5  # 951: healthy, played last game, team idle today, out of a reporter's lines for tomorrow (findings 4969)
 IN_REPORTER_LINES_TOMORROW_FLOOR = 0.9  # 953: healthy, team idle today, in a reporter's lines for tomorrow (findings 4973: 35 rows under .9, 28.15 shown, 33 dressed)
@@ -5458,6 +5463,15 @@ def add_ratings(players, espn_season, today, monday, starters=(), odds=None, inj
         if nxt < q:
             lift_next(p, q, nxt)
             w["reg_absent_morning"] = round(q - nxt, 2)
+    for p in players:  # handoff 979: last, past every floor above
+        w, q = p.get("cr_why"), p.get("cr_dress_next")
+        if p["pos"] == "G" or p.get("injury") != "DAY_TO_DAY" or p.get("sat_last") is not False or q is None \
+                or q < DTD_PLAYED_LAST_MIN or q >= 1 or w is None or not p.get("today_start") or game_started(p) \
+                or w.get("line_change") in ("return", "in", "likely"):
+            continue
+        nxt = round(1 / (1 + math.exp(-(logit(q) + DTD_PLAYED_LAST_LOGIT))), 3)
+        lift_next(p, q, nxt)
+        w["dtd_played_last"] = round(q - nxt, 2)
 
     # no NHL match (on no current NHL roster, no NHL game this season), no ESPN games this season or last and no projection:
     # retired and minor-league names ESPN still lists with a team (Gorges, Suter, Fleury) aren't rated on its games (handoff 453)

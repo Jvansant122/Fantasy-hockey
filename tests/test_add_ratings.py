@@ -1476,6 +1476,7 @@ def rate(monkeypatch, tmp_path, players, fake=None, starters=(), injuries=None, 
 def test_out_on_game_day_counts_about_zero(monkeypatch, tmp_path):
     """ESPN OUT on the day of his team's game, before it starts: that game counts 0.03; later games keep the OUT cap
     (0 of 20 dressed, findings 235)."""
+    monkeypatch.setattr(rating, "DTD_PLAYED_LAST_MIN", 2.0)  # handoff 979 has its own test
     from datetime import datetime, timezone
     monkeypatch.setattr(rating, "utcnow", lambda: datetime(2026, 10, 9, 16, tzinfo=timezone.utc))
 
@@ -5148,6 +5149,7 @@ def test_day_to_day_in_reporter_lines_raised(monkeypatch, tmp_path):
     by a reporter or DFO Projections, has tonight's chance raised to 0.75 + 0.4 x (chance - 0.75) when higher, morning or
     midday; a 'Last Game' copy, out of the lines, no lines read, no game today, another status or Daily Faceoff's own call
     keep the number."""
+    monkeypatch.setattr(rating, "DTD_PLAYED_LAST_MIN", 2.0)  # handoff 979 has its own test
     from datetime import datetime, timezone
     assert (rating.DTD_MORNING_MID, rating.DTD_MORNING_K) == (0.75, 0.4)
     monkeypatch.setattr(rating, "dfo_in_lines_floor", lambda b: 0.0)
@@ -5180,10 +5182,41 @@ def test_day_to_day_in_reporter_lines_raised(monkeypatch, tmp_path):
     assert rating.DTD_MORNING_MID + 0.4 * (0.9 - rating.DTD_MORNING_MID) < 0.9  # a lift only: 0.9 would stay 0.9
 
 
+def test_day_to_day_who_played_last_game_shaded_tonight(monkeypatch, tmp_path):
+    """Handoff 979 (findings 5543): an ESPN day-to-day skater who dressed his team's last game, shown .5+ for a game today,
+    has that game's odds x e^-0.75 after every floor; Daily Faceoff's firm return / in call, no game today, under .5,
+    one who sat the last game and another status keep the number."""
+    from datetime import datetime, timezone
+    assert rating.DTD_PLAYED_LAST_LOGIT == -0.75 and rating.DTD_PLAYED_LAST_MIN == 0.5
+    monkeypatch.setattr(rating, "utcnow", lambda: datetime(2026, 10, 9, 17, tzinfo=timezone.utc))
+
+    def run(shift, injury="DAY_TO_DAY", start="2026-10-09T23:00:00Z", news=None, lo=0.5, **kw):
+        monkeypatch.setattr(rating, "DTD_PLAYED_LAST_LOGIT", shift)
+        monkeypatch.setattr(rating, "DTD_PLAYED_LAST_MIN", lo)
+        p = dict(espn(101, "Auston Matthews", "TOR", "C", injury=injury), **({"today_start": start} if start else {}), **kw)
+        return rate(monkeypatch, tmp_path, [p], **({"dfo_news": news} if news else {}))["Auston Matthews"]
+    on, off = run(-0.75), run(0.0)
+    q = off["cr_dress_next"]
+    assert off["sat_last"] is False and q >= 0.5, "the fake day-to-day skater played the last game and shows .5+"
+    want = q * math.exp(-0.75) / (1 - q + q * math.exp(-0.75))
+    assert on["cr_dress_next"] == pytest.approx(want, abs=0.006)
+    assert on["cr_why"]["dtd_played_last"] == pytest.approx(q - on["cr_dress_next"], abs=0.011)
+    assert on["cr_games"] == pytest.approx(off["cr_games"] - (q - on["cr_dress_next"]), abs=0.02)
+    assert on["cr"] == pytest.approx(on["cr_fpg"] * on["cr_games"], abs=0.02)
+    for kw in ({"start": None}, {"injury": "OUT"}, {"injury": None}, {"lo": 0.999}):
+        a, b = run(-0.75, **kw), run(0.0, **kw)
+        assert a["cr_dress_next"] == pytest.approx(b["cr_dress_next"], abs=1e-9) and "dtd_played_last" not in a["cr_why"], kw
+    news = {"fetched": "2026-10-09T10:30Z", "injuries": {}, "roster-moves": {},
+            "line-matches": {"1": {"ts": "2026-10-09T10:00:00", "lc": "in"}}}
+    called = run(-0.75, news=news)
+    assert called["cr_why"].get("line_change") == "in" and "dtd_played_last" not in called["cr_why"]  # DFO's firm call keeps its number
+
+
 def test_day_to_day_in_reporter_lines_floored(monkeypatch, tmp_path):
     """Handoff 954 (findings 4974): an ESPN day-to-day skater in a reporter's or DFO Projections' fresh lines shows at least
     0.75 for that game, on game day and the day before when his team is idle today; a 'Last Game' copy, no source, out of
     the lines, a team that plays today with no game in sight, or another status keep the number."""
+    monkeypatch.setattr(rating, "DTD_PLAYED_LAST_MIN", 2.0)  # handoff 979 has its own test
     from datetime import datetime, timezone
     assert rating.DTD_IN_REPORTER_LINES_FLOOR == 0.75
     monkeypatch.setattr(rating, "dfo_in_lines_floor", lambda b: 0.0)
@@ -5301,6 +5334,7 @@ def test_day_to_day_left_out_of_reporter_lines_scaled(monkeypatch, tmp_path):
     """Handoff 948 (findings 4966): an ESPN day-to-day skater left out of a reporter's or DFO Projections' fresh lines has
     his next game x 0.75 on every run; a 'Last Game' copy, in the lines, no lines, another status or Daily Faceoff's own
     call keep the number."""
+    monkeypatch.setattr(rating, "DTD_PLAYED_LAST_MIN", 2.0)  # handoff 979 has its own test
     from datetime import datetime, timezone
     assert rating.DTD_OUT_OF_REPORTER_LINES == 0.75
     monkeypatch.setattr(rating.Model, "dress_logit", lambda self, f: 0.5)
