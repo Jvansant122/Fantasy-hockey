@@ -690,6 +690,7 @@ function why(p) {
   if (p.cr_why?.reg_absent_morning) wk.push("played his team's last game, but a reporter's lines on Daily Faceoff for tonight leave him out: in the morning these are usually the last practice's lines, and such players dressed about two times in five, so tonight × 0.5");  // 952
   if (p.cr_why?.in_lines_tomorrow) wk.push("in a reporter's lines on Daily Faceoff for tomorrow's game, his team idle today: such players dressed 33 times in 35, so at least 90% for that game");  // 953
   if (p.cr_why?.dtd_absent) wk.push("day-to-day, and a reporter's lines on Daily Faceoff for his next game leave him out: such players dressed less often than shown, so that game × 0.75");  // 948
+  if (p.cr_why?.dtd_played_last) wk.push("day-to-day, but the tag came after he played his team's last game: such players dressed only about half the time, so tonight's chance is shaded down");  // 979
   if (p.cr_why?.dtd_lines) wk.push(`day-to-day, but back in Daily Faceoff's lines: players like him dressed every time, so at least ${Math.round(p.cr_why.dtd_lines * 100)}% next game`);  // 815, 912
   if (p.cr_why?.scratch_absent) wk.push("sat his last game and Daily Faceoff's lines leave him out again: such players dressed about one time in ten, so his next game is lowered");  // 818, 912
   if (p.cr_why?.hurt_exit != null) wk.push(`he left his last game at an injury stoppage, ${Math.round(p.cr_why.hurt_exit)} game minutes before the end, so at most 45% a game (20% if his minutes were short)`);
