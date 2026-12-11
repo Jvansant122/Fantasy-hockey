@@ -106,6 +106,11 @@ DTD_OUT_OF_REPORTER_LINES = 0.75  # 948: day-to-day, left out of a reporter's fr
 # 5543: main's last pre-puck runs Oct 13-Dec 10, 62 rows shown 45.8, 30 dressed; Brier .3155 -> .2626, before Nov 21
 # .2822 -> .2434, after .3909 -> .3062, better at the 6 AM, 9 AM, midday and 5 PM runs; DTD who sat last game 40 vs 41.0, left)
 DTD_PLAYED_LAST_LOGIT, DTD_PLAYED_LAST_MIN = -0.75, 0.5
+# ... and the day before: his team idle today, playing tomorrow, on runs from DTD_DAY_BEFORE_HOUR ET (handoff 980, findings
+# 5547; build re-measure on main's logs Oct 13-Dec 9, last run from noon of each idle day: 37 rows shown 26.4, 20 dressed,
+# Brier .2741 -> .2479, both halves better; the last run before noon was right already (15 of 15.5) and got worse
+# with the shade, .2360 -> .2619, so mornings are left alone)
+DTD_DAY_BEFORE_HOUR = 12
 IR_OUT_OF_REPORTER_LINES_TOMORROW = 0.6  # 949: IR, team idle today, out of a reporter's lines for tomorrow (findings 4967: 13.69 shown, 5 dressed)
 REG_OUT_OF_REPORTER_LINES_TOMORROW = 0.5  # 951: healthy, played last game, team idle today, out of a reporter's lines for tomorrow (findings 4969)
 IN_REPORTER_LINES_TOMORROW_FLOOR = 0.9  # 953: healthy, team idle today, in a reporter's lines for tomorrow (findings 4973: 35 rows under .9, 28.15 shown, 33 dressed)
@@ -5463,12 +5468,18 @@ def add_ratings(players, espn_season, today, monday, starters=(), odds=None, inj
         if nxt < q:
             lift_next(p, q, nxt)
             w["reg_absent_morning"] = round(q - nxt, 2)
+    day_before = now_utc.astimezone(ET).hour >= DTD_DAY_BEFORE_HOUR
     for p in players:  # handoff 979: last, past every floor above
         w, q = p.get("cr_why"), p.get("cr_dress_next")
         if p["pos"] == "G" or p.get("injury") != "DAY_TO_DAY" or p.get("sat_last") is not False or q is None \
-                or q < DTD_PLAYED_LAST_MIN or q >= 1 or w is None or not p.get("today_start") or game_started(p) \
+                or q < DTD_PLAYED_LAST_MIN or q >= 1 or w is None or game_started(p) \
                 or w.get("line_change") in ("return", "in", "likely"):
             continue
+        if not p.get("today_start"):  # the day before (980): his team idle today, playing tomorrow, from noon
+            dates = sched.get(ESPN_TO_NHL.get(p["team"], p["team"]), [])
+            if not day_before or today.isoformat() in dates \
+                    or min((d for d in dates if d > today.isoformat()), default=None) != tomorrow:
+                continue
         nxt = round(1 / (1 + math.exp(-(logit(q) + DTD_PLAYED_LAST_LOGIT))), 3)
         lift_next(p, q, nxt)
         w["dtd_played_last"] = round(q - nxt, 2)

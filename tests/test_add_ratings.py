@@ -5212,6 +5212,35 @@ def test_day_to_day_who_played_last_game_shaded_tonight(monkeypatch, tmp_path):
     assert called["cr_why"].get("line_change") == "in" and "dtd_played_last" not in called["cr_why"]  # DFO's firm call keeps its number
 
 
+def test_day_to_day_who_played_last_game_shaded_the_day_before(monkeypatch, tmp_path):
+    """Handoff 980 (findings 5547): the same shade the day before, his team idle today and playing tomorrow, on runs from
+    noon ET; a morning run, a team with no game tomorrow and one who sat the last game keep the number."""
+    from datetime import datetime, timezone
+    assert rating.DTD_DAY_BEFORE_HOUR == 12
+    monkeypatch.setattr(rating, "DTD_PLAYED_LAST_MIN", 0.01)  # the fake skater's chance tomorrow is under .5
+    news = {"fetched": "2026-10-10T10:30Z", "roster-moves": {}, "injuries": {}}
+
+    def run(shift, day=10, hour=21, injury="DAY_TO_DAY"):
+        monkeypatch.setattr(rating, "DTD_PLAYED_LAST_LOGIT", shift)
+        monkeypatch.setattr(rating, "utcnow", lambda: datetime(2026, 10, day, hour, tzinfo=timezone.utc))
+        p = espn(101, "Auston Matthews", "TOR", "C", injury=injury, games_left=1)
+        fake = FakeSession()
+        monkeypatch.setattr(rating.requests, "Session", lambda: fake)
+        (tmp_path / "injury_log.jsonl").unlink(missing_ok=True)
+        monkeypatch.setattr(rating, "INJURY_LOG", tmp_path / "injury_log.jsonl")
+        rating.add_ratings([p], 2027, date(2026, 10, day), MONDAY, [], dfo_news=news)
+        return p
+    on, off = run(-0.75), run(0.0)  # 5 PM ET Oct 10: TOR idle, plays Oct 11
+    q = off["cr_dress_next"]
+    assert off["sat_last"] is False and 0.01 < q < 1
+    assert on["cr_dress_next"] == pytest.approx(q * math.exp(-0.75) / (1 - q + q * math.exp(-0.75)), abs=0.006)
+    assert on["cr_why"]["dtd_played_last"] == pytest.approx(q - on["cr_dress_next"], abs=0.011)
+    assert on["cr"] == pytest.approx(on["cr_fpg"] * on["cr_games"], abs=0.02)
+    for kw in ({"hour": 15}, {"injury": None}):  # 11 AM ET: the morning's number was right (980)
+        a, b = run(-0.75, **kw), run(0.0, **kw)
+        assert a["cr_dress_next"] == pytest.approx(b["cr_dress_next"], abs=1e-9) and "dtd_played_last" not in a["cr_why"], kw
+
+
 def test_day_to_day_in_reporter_lines_floored(monkeypatch, tmp_path):
     """Handoff 954 (findings 4974): an ESPN day-to-day skater in a reporter's or DFO Projections' fresh lines shows at least
     0.75 for that game, on game day and the day before when his team is idle today; a 'Last Game' copy, no source, out of
