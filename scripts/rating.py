@@ -485,12 +485,14 @@ DFO_PICK_BACKUP_ODDS = ((8, 4.8), (0, 6.0))
 # (handoff 976, findings 5529; build re-measure with partners renormalised, main's 5-8 AM runs Oct 13-Dec 9, 669 team-games:
 # all goalies' Brier .1701 -> .1678, before Nov 21 .1722 -> .1713, after .1666 -> .1619, night 2 .0847 -> .0790)
 DFO_MORNING_PICK_LOGIT, DFO_MORNING_HOUR = 0.35, 8
-# ...and from 8 AM to 4 PM ET a change pick still gets +DFO_MORNING_PICK_LOGIT (started 111 of 127 shown 102.0 since Nov 21),
+# ...and from 8 AM ET on a change pick still gets +DFO_MORNING_PICK_LOGIT (started 111 of 127 shown 102.0 since Nov 21),
 # a repeat pick nothing (81.4 shown vs 82). Handoff 977, findings 5530; build re-measure with partners renormalised, main's
 # 8-12 AM runs Oct 13-Dec 9: all goalies' Brier .1619 -> .1559, before Nov 21 .1701 -> .1625, after .1468 -> .1440.
 # Widened to 4 PM ET (handoff 978, findings 5531): main's noon-4 PM runs, change picks shown 140.8 vs 163 started; all
-# goalies' Brier .1590 -> .1529, before Nov 21 .1684 -> .1603, after .1427 -> .1401
-DFO_CHANGE_PICK_UNTIL = 16
+# goalies' Brier .1590 -> .1529, before Nov 21 .1684 -> .1603, after .1427 -> .1401. And on to midnight (handoff 981, findings
+# 5555): main's first 4 PM+ run each day Oct 13-Dec 10, change picks shown 55.5 vs 63 started; all goalies' Brier .1293 ->
+# .1229, before Nov 21 .1355 -> .1290, after .1195 -> .1133, night 2 .0913 -> .0838
+DFO_CHANGE_PICK_UNTIL = 24
 LATER_GAME_TEMP = 0.8  # start logits for games 2+ ahead are scaled by this: the chained week runs overconfident (findings 134)
 # a goalie in his first 1-3 starts for a new team after a trade or claim: the team got him to play him, but his old-team
 # starts don't count, so he reads as a backup (next-game start 0.20 against 0.32 actual, findings 156)
