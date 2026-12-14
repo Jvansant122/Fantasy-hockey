@@ -4,7 +4,7 @@
  "first_start": "2026-12-14T19:00:00Z",
  "stats_missing": 0,
  "g_unlisted": {},
- "updated_utc": "2026-12-14T19:46:25Z",
+ "updated_utc": "2026-12-14T19:46:27Z",
  "team": "New York Mess",
  "matchup_period": 12,
  "matchup_weeks": 1,
@@ -2521,7 +2521,7 @@
     "away": "FLA",
     "home_name": "Bruins",
     "away_name": "Panthers",
-    "p_home": 0.527,
+    "p_home": 0.528,
     "inputs": {
      "pts": [
       7.84,
@@ -2653,7 +2653,7 @@
     "away": "TBL",
     "home_name": "Penguins",
     "away_name": "Lightning",
-    "p_home": 0.467,
+    "p_home": 0.468,
     "inputs": {
      "pts": [
       8.59,
@@ -2719,7 +2719,7 @@
     "away": "TOR",
     "home_name": "Wild",
     "away_name": "Maple Leafs",
-    "p_home": 0.668,
+    "p_home": 0.671,
     "inputs": {
      "pts": [
       8.29,
@@ -2731,7 +2731,7 @@
      ],
      "sv": [
       0.909,
-      0.898
+      0.897
      ],
      "b2b": [
       0,
@@ -4197,18 +4197,18 @@
      "id": 9,
      "name": "I'm In Agony.. Robert.",
      "now": 0.0,
-     "rest": 109.6,
-     "total": 109.6
+     "rest": 109.4,
+     "total": 109.4
     },
     "away": {
      "id": 13,
      "name": "What the P.uck",
      "now": 0.0,
-     "rest": 126.6,
-     "total": 126.6
+     "rest": 126.4,
+     "total": 126.4
     },
     "p_home": 0.186,
-    "sd": 19.1
+    "sd": 19.0
    },
    {
     "home": {
@@ -4233,15 +4233,15 @@
      "id": 11,
      "name": "Pleasant Tuatara",
      "now": 0.2,
-     "rest": 112.2,
-     "total": 112.4
+     "rest": 112.0,
+     "total": 112.2
     },
     "away": {
      "id": 8,
      "name": "Jerry Slafkovsky",
      "now": 0.1,
-     "rest": 104.5,
-     "total": 104.6
+     "rest": 104.3,
+     "total": 104.4
     },
     "p_home": 0.658,
     "sd": 19.2
@@ -10384,6 +10384,75 @@
    "cr_season_pct": 70
   },
   {
+   "id": 2976847,
+   "name": "Andrei Vasilevskiy",
+   "team": "TB",
+   "games": 4,
+   "games_left": 4,
+   "light": 0,
+   "light_left": 0,
+   "nights": [
+    78,
+    80,
+    82,
+    83
+   ],
+   "games_next2": 6,
+   "today_start": null,
+   "pos": "G",
+   "slots": [
+    "G"
+   ],
+   "owner": "other",
+   "team_id": 13,
+   "ir": false,
+   "bench": false,
+   "injury": null,
+   "owned": 99.2,
+   "adp": 26.3,
+   "gp": 24,
+   "ppg": 3.07,
+   "cur_ppg": 2.77,
+   "last_ppg": 3.65,
+   "last_gp": 58,
+   "proj_ppg": 3.52,
+   "clears": null,
+   "dfo_out": null,
+   "proj_ppg_pre": 3.52,
+   "cr_g_nights": {
+    "78": 0.75,
+    "80": 0.75,
+    "82": 0.7,
+    "83": 0.41
+   },
+   "cr": 6.49,
+   "cr_fpg": 2.49,
+   "cr_season": 1.88,
+   "proj_gp": 60,
+   "cr_games": 2.61,
+   "cr_dress": null,
+   "cr_dress_next": null,
+   "sat_last": false,
+   "cr_matched": true,
+   "nhl_id": 8476883,
+   "cr_why": {
+    "exp_starts": 2.61,
+    "team_games": 4,
+    "share10": 0.7,
+    "n10": 10,
+    "own_pps": 3.05,
+    "g_season_share": 0.68,
+    "season_pps": 3.17,
+    "sched": 0.25,
+    "gs": 24,
+    "p_today": 0.0,
+    "p_today_pre": 0.0,
+    "week_scale": 0.8
+   },
+   "cr_pct": 96,
+   "cr_season_pct": 95
+  },
+  {
    "id": 3900169,
    "name": "Travis Konecny",
    "team": "PHI",
@@ -13148,73 +13217,6 @@
    "cr_season_pct": 88
   },
   {
-   "id": 4587909,
-   "name": "Joel Hofer",
-   "team": "STL",
-   "games": 3,
-   "games_left": 3,
-   "light": 0,
-   "light_left": 0,
-   "nights": [
-    78,
-    80,
-    82
-   ],
-   "games_next2": 7,
-   "today_start": null,
-   "pos": "G",
-   "slots": [
-    "G"
-   ],
-   "owner": "other",
-   "team_id": 11,
-   "ir": false,
-   "bench": true,
-   "injury": null,
-   "owned": 88.1,
-   "adp": 129.8,
-   "gp": 24,
-   "ppg": 4.0,
-   "cur_ppg": 4.06,
-   "last_ppg": 3.99,
-   "last_gp": 43,
-   "proj_ppg": 3.9,
-   "clears": null,
-   "dfo_out": null,
-   "proj_ppg_pre": 3.9,
-   "cr_g_nights": {
-    "78": 0.85,
-    "80": 0.75,
-    "82": 0.74
-   },
-   "cr": 5.82,
-   "cr_fpg": 2.49,
-   "cr_season": 2.48,
-   "proj_gp": 63,
-   "cr_games": 2.34,
-   "cr_dress": null,
-   "cr_dress_next": null,
-   "sat_last": false,
-   "cr_matched": true,
-   "nhl_id": 8480981,
-   "cr_why": {
-    "exp_starts": 2.34,
-    "team_games": 3,
-    "share10": 0.7,
-    "n10": 10,
-    "own_pps": 3.89,
-    "g_season_share": 0.77,
-    "season_pps": 3.89,
-    "sched": -0.09,
-    "gs": 24,
-    "p_today": 0.0,
-    "p_today_pre": 0.0,
-    "week_scale": 0.8
-   },
-   "cr_pct": 94,
-   "cr_season_pct": 100
-  },
-  {
    "id": 5037,
    "name": "Steven Stamkos",
    "team": "NSH",
@@ -13881,7 +13883,7 @@
     "p_today_pre": 0.0,
     "week_scale": 0.8
    },
-   "cr_pct": 93,
+   "cr_pct": 94,
    "cr_season_pct": 96
   },
   {
@@ -14503,16 +14505,16 @@
    "owner": "other",
    "team_id": 8,
    "ir": false,
-   "bench": false,
+   "bench": true,
    "injury": null,
-   "owned": 89.8,
-   "adp": 120.7,
-   "gp": 23,
-   "ppg": 2.84,
-   "cur_ppg": 2.63,
-   "last_ppg": 3.58,
-   "last_gp": 54,
-   "proj_ppg": 3.16,
+   "owned": 88.1,
+   "adp": 129.8,
+   "gp": 24,
+   "ppg": 4.0,
+   "cur_ppg": 4.06,
+   "last_ppg": 3.99,
+   "last_gp": 43,
+   "proj_ppg": 3.9,
    "clears": null,
    "dfo_out": null,
    "proj_ppg_pre": 3.16,
@@ -14523,10 +14525,10 @@
     "83": 0.44
    },
    "cr": 5.57,
-   "cr_fpg": 2.16,
-   "cr_season": 1.61,
-   "proj_gp": 53,
-   "cr_games": 2.58,
+   "cr_fpg": 2.49,
+   "cr_season": 2.48,
+   "proj_gp": 63,
+   "cr_games": 2.24,
    "cr_dress": null,
    "cr_dress_next": null,
    "sat_last": false,
@@ -14546,8 +14548,8 @@
     "p_today_pre": 0.0,
     "week_scale": 0.8
    },
-   "cr_pct": 92,
-   "cr_season_pct": 93
+   "cr_pct": 93,
+   "cr_season_pct": 100
   },
   {
    "id": 5216918,
@@ -14783,7 +14785,7 @@
     "p_today_pre": 0.0,
     "week_scale": 0.8
    },
-   "cr_pct": 91,
+   "cr_pct": 92,
    "cr_season_pct": 83
   },
   {
@@ -15882,6 +15884,75 @@
    },
    "cr_pct": 78,
    "cr_season_pct": 87
+  },
+  {
+   "id": 4712036,
+   "name": "Jeremy Swayman",
+   "team": "BOS",
+   "games": 4,
+   "games_left": 4,
+   "light": 0,
+   "light_left": 0,
+   "nights": [
+    78,
+    80,
+    82,
+    83
+   ],
+   "games_next2": 6,
+   "today_start": null,
+   "pos": "G",
+   "slots": [
+    "G"
+   ],
+   "owner": "other",
+   "team_id": 8,
+   "ir": false,
+   "bench": false,
+   "injury": null,
+   "owned": 89.8,
+   "adp": 120.7,
+   "gp": 23,
+   "ppg": 2.84,
+   "cur_ppg": 2.63,
+   "last_ppg": 3.58,
+   "last_gp": 54,
+   "proj_ppg": 3.16,
+   "clears": null,
+   "dfo_out": null,
+   "proj_ppg_pre": 3.16,
+   "cr_g_nights": {
+    "78": 0.75,
+    "80": 0.65,
+    "82": 0.64,
+    "83": 0.44
+   },
+   "cr": 5.36,
+   "cr_fpg": 2.16,
+   "cr_season": 1.61,
+   "proj_gp": 53,
+   "cr_games": 2.48,
+   "cr_dress": null,
+   "cr_dress_next": null,
+   "sat_last": false,
+   "cr_matched": true,
+   "nhl_id": 8480280,
+   "cr_why": {
+    "exp_starts": 2.48,
+    "team_games": 4,
+    "share10": 0.7,
+    "n10": 10,
+    "own_pps": 2.94,
+    "g_season_share": 0.58,
+    "season_pps": 3.08,
+    "sched": -0.12,
+    "gs": 23,
+    "p_today": 0.0,
+    "p_today_pre": 0.0,
+    "week_scale": 0.8
+   },
+   "cr_pct": 91,
+   "cr_season_pct": 93
   },
   {
    "id": 3114743,
@@ -31157,7 +31228,7 @@
     "p_today_pre": 0.0,
     "week_scale": 0.8
    },
-   "cr_pct": 83,
+   "cr_pct": 84,
    "cr_season_pct": 70
   },
   {
@@ -32244,6 +32315,72 @@
    },
    "cr_pct": 50,
    "cr_season_pct": 59
+  },
+  {
+   "id": 3067313,
+   "name": "Anthony Stolarz",
+   "team": "TOR",
+   "games": 3,
+   "games_left": 3,
+   "light": 0,
+   "light_left": 0,
+   "nights": [
+    78,
+    80,
+    82
+   ],
+   "games_next2": 6,
+   "today_start": null,
+   "pos": "G",
+   "slots": [
+    "G"
+   ],
+   "owner": "other",
+   "team_id": 9,
+   "ir": false,
+   "bench": false,
+   "injury": null,
+   "owned": 27.1,
+   "adp": 228.6,
+   "gp": 16,
+   "ppg": 3.0,
+   "cur_ppg": 3.49,
+   "last_ppg": 2.54,
+   "last_gp": 25,
+   "proj_ppg": null,
+   "clears": null,
+   "dfo_out": null,
+   "cr_g_nights": {
+    "78": 0.75,
+    "80": 0.47,
+    "82": 0.62
+   },
+   "cr": 3.59,
+   "cr_fpg": 1.95,
+   "cr_season": 1.35,
+   "proj_gp": 39,
+   "cr_games": 1.84,
+   "cr_dress": null,
+   "cr_dress_next": null,
+   "sat_last": false,
+   "cr_matched": true,
+   "nhl_id": 8476932,
+   "cr_why": {
+    "exp_starts": 1.84,
+    "team_games": 3,
+    "share10": 0.6,
+    "n10": 10,
+    "own_pps": 3.06,
+    "g_season_share": 0.47,
+    "season_pps": 3.06,
+    "sched": -0.43,
+    "gs": 16,
+    "p_today": 0.0,
+    "p_today_pre": 0.0,
+    "week_scale": 0.8
+   },
+   "cr_pct": 83,
+   "cr_season_pct": 84
   },
   {
    "id": 4565228,
@@ -36671,6 +36808,74 @@
    "cr_season_pct": 39
   },
   {
+   "id": 4392765,
+   "name": "Michael DiPietro",
+   "team": "BOS",
+   "games": 4,
+   "games_left": 4,
+   "light": 0,
+   "light_left": 0,
+   "nights": [
+    78,
+    80,
+    82,
+    83
+   ],
+   "games_next2": 6,
+   "today_start": null,
+   "pos": "G",
+   "slots": [
+    "G"
+   ],
+   "owner": "freeagent",
+   "team_id": null,
+   "ir": false,
+   "bench": false,
+   "injury": null,
+   "owned": 16.6,
+   "adp": 229.6,
+   "gp": 9,
+   "ppg": 4.36,
+   "cur_ppg": 4.36,
+   "last_ppg": null,
+   "last_gp": 0,
+   "proj_ppg": null,
+   "clears": null,
+   "dfo_out": null,
+   "cr_g_nights": {
+    "78": 0.23,
+    "80": 0.31,
+    "82": 0.32,
+    "83": 0.52
+   },
+   "cr": 3.2,
+   "cr_fpg": 2.32,
+   "cr_season": 1.14,
+   "proj_gp": 25,
+   "cr_games": 1.38,
+   "cr_dress": null,
+   "cr_dress_next": null,
+   "sat_last": false,
+   "cr_matched": true,
+   "nhl_id": 8480022,
+   "cr_why": {
+    "exp_starts": 1.38,
+    "team_games": 4,
+    "share10": 0.3,
+    "n10": 10,
+    "own_pps": 3.44,
+    "g_season_share": 0.31,
+    "season_pps": 3.67,
+    "sched": -0.12,
+    "gs": 9,
+    "p_today": 0.0,
+    "p_today_pre": 0.0,
+    "week_scale": 0.8
+   },
+   "cr_pct": 78,
+   "cr_season_pct": 78
+  },
+  {
    "id": 4755695,
    "name": "Jack McBain",
    "team": "UTA",
@@ -38105,6 +38310,75 @@
    "cr_season_pct": 32
   },
   {
+   "id": 5174160,
+   "name": "Dennis Hildeby",
+   "team": "TB",
+   "games": 4,
+   "games_left": 4,
+   "light": 0,
+   "light_left": 0,
+   "nights": [
+    78,
+    80,
+    82,
+    83
+   ],
+   "games_next2": 6,
+   "today_start": null,
+   "pos": "G",
+   "slots": [
+    "G"
+   ],
+   "owner": "other",
+   "team_id": 10,
+   "ir": false,
+   "bench": true,
+   "injury": null,
+   "owned": 1.6,
+   "adp": 229.8,
+   "gp": 8,
+   "ppg": 3.88,
+   "cur_ppg": 2.1,
+   "last_ppg": 4.44,
+   "last_gp": 14,
+   "proj_ppg": null,
+   "clears": null,
+   "dfo_out": null,
+   "cr_g_nights": {
+    "78": 0.23,
+    "80": 0.21,
+    "82": 0.26,
+    "83": 0.55
+   },
+   "cr": 3.03,
+   "cr_fpg": 2.42,
+   "cr_season": 0.75,
+   "proj_gp": 18,
+   "cr_games": 1.25,
+   "cr_dress": null,
+   "cr_dress_next": null,
+   "sat_last": false,
+   "cr_matched": true,
+   "nhl_id": 8483710,
+   "cr_why": {
+    "exp_starts": 1.25,
+    "team_games": 4,
+    "share10": 0.3,
+    "n10": 10,
+    "own_pps": 2.81,
+    "mover_pps": 2.98,
+    "g_season_share": 0.2,
+    "season_pps": 2.98,
+    "sched": 0.25,
+    "gs": 8,
+    "p_today": 0.0,
+    "p_today_pre": 0.0,
+    "week_scale": 0.8
+   },
+   "cr_pct": 77,
+   "cr_season_pct": 61
+  },
+  {
    "id": 3943996,
    "name": "Nicolas Roy",
    "team": "COL",
@@ -39528,7 +39802,7 @@
     "p_today_pre": 0.0,
     "week_scale": 0.8
    },
-   "cr_pct": 77,
+   "cr_pct": 76,
    "cr_season_pct": 76
   },
   {
@@ -39597,7 +39871,7 @@
     "p_today_pre": 0.0,
     "week_scale": 0.8
    },
-   "cr_pct": 76,
+   "cr_pct": 75,
    "cr_season_pct": 73
   },
   {
@@ -40094,75 +40368,6 @@
    },
    "cr_pct": 35,
    "cr_season_pct": 31
-  },
-  {
-   "id": 5174160,
-   "name": "Dennis Hildeby",
-   "team": "TB",
-   "games": 4,
-   "games_left": 4,
-   "light": 0,
-   "light_left": 0,
-   "nights": [
-    78,
-    80,
-    82,
-    83
-   ],
-   "games_next2": 6,
-   "today_start": null,
-   "pos": "G",
-   "slots": [
-    "G"
-   ],
-   "owner": "other",
-   "team_id": 10,
-   "ir": false,
-   "bench": true,
-   "injury": null,
-   "owned": 1.6,
-   "adp": 229.8,
-   "gp": 8,
-   "ppg": 3.88,
-   "cur_ppg": 2.1,
-   "last_ppg": 4.44,
-   "last_gp": 14,
-   "proj_ppg": null,
-   "clears": null,
-   "dfo_out": null,
-   "cr_g_nights": {
-    "78": 0.16,
-    "80": 0.21,
-    "82": 0.26,
-    "83": 0.55
-   },
-   "cr": 2.86,
-   "cr_fpg": 2.42,
-   "cr_season": 0.75,
-   "proj_gp": 18,
-   "cr_games": 1.18,
-   "cr_dress": null,
-   "cr_dress_next": null,
-   "sat_last": false,
-   "cr_matched": true,
-   "nhl_id": 8483710,
-   "cr_why": {
-    "exp_starts": 1.18,
-    "team_games": 4,
-    "share10": 0.3,
-    "n10": 10,
-    "own_pps": 2.81,
-    "mover_pps": 2.98,
-    "g_season_share": 0.2,
-    "season_pps": 2.98,
-    "sched": 0.25,
-    "gs": 8,
-    "p_today": 0.0,
-    "p_today_pre": 0.0,
-    "week_scale": 0.8
-   },
-   "cr_pct": 75,
-   "cr_season_pct": 61
   },
   {
    "id": 3042020,
@@ -50176,6 +50381,87 @@
    "cr_season_pct": 17
   },
   {
+   "id": 5571,
+   "name": "Sergei Bobrovsky",
+   "team": "TOR",
+   "games": 3,
+   "games_left": 3,
+   "light": 0,
+   "light_left": 0,
+   "nights": [
+    78,
+    80,
+    82
+   ],
+   "games_next2": 6,
+   "today_start": null,
+   "pos": "G",
+   "slots": [
+    "G"
+   ],
+   "owner": "other",
+   "team_id": 13,
+   "ir": false,
+   "bench": false,
+   "injury": null,
+   "owned": 39.6,
+   "adp": 201.1,
+   "gp": 18,
+   "ppg": 1.97,
+   "cur_ppg": 1.46,
+   "last_ppg": 2.14,
+   "last_gp": 51,
+   "proj_ppg": 2.56,
+   "clears": null,
+   "dfo_out": null,
+   "cr": 1.42,
+   "cr_fpg": 0.84,
+   "cr_season": 0.67,
+   "proj_gp": 74,
+   "cr_games": 1.69,
+   "cr_dress": 0.85,
+   "cr_dress_next": 0.87,
+   "sat_last": false,
+   "cr_matched": true,
+   "nhl_id": 8481032,
+   "cr_why": {
+    "toi5": 12.1,
+    "toi": 13.76,
+    "pp5": 0.73,
+    "sog": 0.79,
+    "blk": 0.15,
+    "gp": 34,
+    "last_fpg": 0.77,
+    "xfp": {
+     "gp": 34,
+     "fpg": 0.96,
+     "xfpg": 0.98
+    },
+    "season_fpg": 0.77,
+    "opp_last": {
+     "ga": 0.117,
+     "move": 0.006
+    },
+    "toi_rank": "other",
+    "st_role": "none",
+    "boost_week": 0.22,
+    "season_pts": 0.82,
+    "boost_dress": 0.8,
+    "boost_fpg": 0.92,
+    "season_range": [
+     0.31,
+     1.06
+    ],
+    "drift": 0.005,
+    "missing_regs_pp": -0.005,
+    "lineup_slack": 0.1,
+    "missing_regs": -0.03,
+    "week_slack": -0.3
+   },
+   "cr_pct": 60,
+   "cr_season_pct": 64
+  },
+  {
    "id": 3042021,
    "name": "Nikita Zadorov",
    "team": "BOS",
@@ -50537,7 +50823,7 @@
     "p_today_pre": 0.0,
     "week_scale": 0.8
    },
-   "cr_pct": 60,
+   "cr_pct": 59,
    "cr_season_pct": 58
   },
   {
@@ -50645,74 +50931,6 @@
    },
    "cr_pct": 18,
    "cr_season_pct": 35
-  },
-  {
-   "id": 5571,
-   "name": "Sergei Bobrovsky",
-   "team": "TOR",
-   "games": 3,
-   "games_left": 3,
-   "light": 0,
-   "light_left": 0,
-   "nights": [
-    78,
-    80,
-    82
-   ],
-   "games_next2": 6,
-   "today_start": null,
-   "pos": "G",
-   "slots": [
-    "G"
-   ],
-   "owner": "other",
-   "team_id": 13,
-   "ir": false,
-   "bench": false,
-   "injury": null,
-   "owned": 39.6,
-   "adp": 201.1,
-   "gp": 18,
-   "ppg": 1.97,
-   "cur_ppg": 1.46,
-   "last_ppg": 2.14,
-   "last_gp": 51,
-   "proj_ppg": 2.56,
-   "clears": null,
-   "dfo_out": null,
-   "proj_ppg_pre": 2.56,
-   "cr_g_nights": {
-    "78": 0.1,
-    "80": 0.44,
-    "82": 0.29
-   },
-   "cr": 1.3,
-   "cr_fpg": 1.56,
-   "cr_season": 0.83,
-   "proj_gp": 36,
-   "cr_games": 0.83,
-   "cr_dress": null,
-   "cr_dress_next": null,
-   "sat_last": false,
-   "cr_matched": true,
-   "nhl_id": 8475683,
-   "cr_why": {
-    "exp_starts": 0.83,
-    "team_games": 3,
-    "share10": 0.4,
-    "n10": 10,
-    "own_pps": 1.85,
-    "mover_pps": 1.95,
-    "g_season_share": 0.36,
-    "season_pps": 1.95,
-    "sched": -0.43,
-    "gs": 18,
-    "p_today": 0.0,
-    "p_today_pre": 0.0,
-    "week_scale": 0.8
-   },
-   "cr_pct": 59,
-   "cr_season_pct": 64
   },
   {
    "id": 2590824,
@@ -51134,6 +51352,78 @@
    "cr_season_pct": 56
   },
   {
+   "id": 2590874,
+   "name": "Jordan Binnington",
+   "team": "STL",
+   "games": 3,
+   "games_left": 2,
+   "light": 1,
+   "light_left": 0,
+   "nights": [
+    77,
+    81,
+    83
+   ],
+   "games_next2": 4,
+   "today_start": "2026-12-14T19:00:00Z",
+   "pos": "G",
+   "slots": [
+    "G"
+   ],
+   "owner": "freeagent",
+   "team_id": null,
+   "ir": false,
+   "bench": false,
+   "injury": null,
+   "owned": 4.0,
+   "adp": 228.9,
+   "gp": 10,
+   "ppg": 1.92,
+   "cur_ppg": 2.26,
+   "last_ppg": 1.88,
+   "last_gp": 29,
+   "proj_ppg": 1.78,
+   "clears": null,
+   "dfo_out": null,
+   "proj_ppg_pre": 1.78,
+   "cr_g_nights": {
+    "77": 1.0,
+    "81": 0.17,
+    "83": 0.27
+   },
+   "cr": 1.17,
+   "cr_fpg": 2.61,
+   "cr_season": 0.58,
+   "proj_gp": 18,
+   "cr_games": 0.45,
+   "cr_dress": null,
+   "cr_dress_next": null,
+   "sat_last": false,
+   "cr_matched": true,
+   "nhl_id": 8481035,
+   "cr_why": {
+    "exp_starts": 0.45,
+    "team_games": 2,
+    "share10": 0.2,
+    "n10": 10,
+    "tonight": {
+     "starting": true,
+     "status": "Confirmed"
+    },
+    "own_pps": 2.24,
+    "mover_pps": 2.25,
+    "g_season_share": 0.16,
+    "season_pps": 2.25,
+    "sched": 0.72,
+    "gs": 10,
+    "p_today": 0.0,
+    "p_today_pre": 1.0,
+    "week_scale": 0.8
+   },
+   "cr_pct": 57,
+   "cr_season_pct": 52
+  },
+  {
    "id": 4697450,
    "name": "Drew Commesso",
    "team": "CHI",
@@ -51194,7 +51484,7 @@
     "p_today_pre": 0.0,
     "week_scale": 0.8
    },
-   "cr_pct": 57,
+   "cr_pct": 56,
    "cr_season_pct": 66
   },
   {
@@ -51266,7 +51556,7 @@
     "p_today_pre": 0.0,
     "week_scale": 0.8
    },
-   "cr_pct": 56,
+   "cr_pct": 55,
    "cr_season_pct": 49
   },
   {
@@ -51993,7 +52283,7 @@
     "p_today_pre": 0.0,
     "week_scale": 0.8
    },
-   "cr_pct": 55,
+   "cr_pct": 54,
    "cr_season_pct": 53
   },
   {
@@ -56560,6 +56850,176 @@
    "cr_season_pct": 8
   },
   {
+   "id": 4697577,
+   "name": "Artur Akhtyamov",
+   "team": "TOR",
+   "games": 3,
+   "games_left": 3,
+   "light": 0,
+   "light_left": 0,
+   "nights": [
+    78,
+    80,
+    82
+   ],
+   "games_next2": 6,
+   "today_start": "2026-12-14T19:00:00Z",
+   "pos": "LW",
+   "slots": [
+    "F",
+    "LW"
+   ],
+   "owner": "freeagent",
+   "team_id": null,
+   "ir": false,
+   "bench": false,
+   "injury": "INJURY_RESERVE",
+   "owned": 1.7,
+   "adp": 229.8,
+   "gp": 11,
+   "ppg": 1.38,
+   "cur_ppg": 1.03,
+   "last_ppg": 1.55,
+   "last_gp": 28,
+   "proj_ppg": null,
+   "clears": null,
+   "dfo_src": "Sheng Peng",
+   "dfo_out": true,
+   "cr": 0.28,
+   "cr_fpg": 1.13,
+   "cr_season": 0.43,
+   "proj_gp": 29,
+   "cr_games": 0.25,
+   "cr_dress": 0.13,
+   "cr_dress_next": 0.1,
+   "sat_last": true,
+   "cr_matched": true,
+   "nhl_id": 8484994,
+   "cr_why": {
+    "toi5": 12.56,
+    "toi": 13.57,
+    "pp5": 1.24,
+    "sog": 1.09,
+    "blk": 0.64,
+    "gp": 11,
+    "last_fpg": 1.55,
+    "xfp": {
+     "gp": 11,
+     "fpg": 1.03,
+     "xfpg": 1.02
+    },
+    "season_fpg": 1.18,
+    "opp_last": {
+     "ga": 0.092,
+     "move": 0.005
+    },
+    "boost_week": 1.24,
+    "season_pts": 1.13,
+    "boost_dress": 0.44,
+    "boost_fpg": 1.03,
+    "season_range": [
+     0.09,
+     0.84
+    ],
+    "exp": "year 2",
+    "back": {
+     "games": "10"
+    },
+    "drift": 0.005,
+    "missing_regs_pp": -0.018,
+    "lineup_slack": 0.4,
+    "missing_regs": -0.07,
+    "week_slack": 0.3
+   },
+   "cr_pct": 8,
+   "cr_season_pct": 9
+  },
+  {
+   "id": 5216868,
+   "name": "Carter Yakemchuk",
+   "team": "OTT",
+   "games": 3,
+   "games_left": 2,
+   "light": 1,
+   "light_left": 0,
+   "nights": [
+    77,
+    81,
+    83
+   ],
+   "games_next2": 4,
+   "today_start": "2026-12-14T19:00:00Z",
+   "pos": "D",
+   "slots": [
+    "D"
+   ],
+   "owner": "freeagent",
+   "team_id": null,
+   "ir": false,
+   "bench": false,
+   "injury": null,
+   "owned": 0.6,
+   "adp": 229.3,
+   "gp": 16,
+   "ppg": 1.23,
+   "cur_ppg": 0.94,
+   "last_ppg": 1.5,
+   "last_gp": 4,
+   "proj_ppg": null,
+   "clears": null,
+   "dfo_src": "@Senators",
+   "dfo_out": true,
+   "cr": 0.26,
+   "cr_fpg": 1.02,
+   "cr_season": 0.49,
+   "proj_gp": 38,
+   "cr_games": 0.25,
+   "cr_dress": 0.12,
+   "cr_dress_next": 0.07,
+   "sat_last": true,
+   "cr_matched": true,
+   "nhl_id": 8484759,
+   "cr_why": {
+    "toi5": 14.69,
+    "toi": 17.5,
+    "pp5": 1.23,
+    "sog": 1.44,
+    "blk": 0.94,
+    "gp": 16,
+    "last_fpg": 1.5,
+    "xfp": {
+     "gp": 16,
+     "fpg": 0.94,
+     "xfpg": 1.08
+    },
+    "season_fpg": 1.0,
+    "opp_last": {
+     "ga": 0.065,
+     "move": 0.004
+    },
+    "scratch_absent": true,
+    "boost_week": 0.26,
+    "season_pts": 1.1,
+    "boost_dress": 0.37,
+    "boost_fpg": 1.2,
+    "season_range": [
+     0.15,
+     1.01
+    ],
+    "exp": "rookie",
+    "rust": {
+     "m": 0.93,
+     "fpg": 1.04,
+     "back": true
+    },
+    "drift": -0.009,
+    "lineup_slack": 0.2,
+    "week_slack": 0.1
+   },
+   "cr_pct": 12,
+   "cr_season_pct": 14
+  },
+  {
    "id": 5216868,
    "name": "Carter Yakemchuk",
    "team": "OTT",
@@ -56748,72 +57208,6 @@
    },
    "cr_pct": 8,
    "cr_season_pct": 13
-  },
-  {
-   "id": 4697577,
-   "name": "Artur Akhtyamov",
-   "team": "TOR",
-   "games": 3,
-   "games_left": 3,
-   "light": 0,
-   "light_left": 0,
-   "nights": [
-    78,
-    80,
-    82
-   ],
-   "games_next2": 6,
-   "today_start": null,
-   "pos": "G",
-   "slots": [
-    "G"
-   ],
-   "owner": "freeagent",
-   "team_id": null,
-   "ir": false,
-   "bench": false,
-   "injury": null,
-   "owned": 0.1,
-   "adp": 229.8,
-   "gp": 0,
-   "ppg": 0.6,
-   "cur_ppg": null,
-   "last_ppg": 0.6,
-   "last_gp": 2,
-   "proj_ppg": null,
-   "clears": null,
-   "dfo_out": null,
-   "cr_g_nights": {
-    "78": 0.03,
-    "80": 0.05,
-    "82": 0.05
-   },
-   "cr": 0.23,
-   "cr_fpg": 1.79,
-   "cr_season": 0.38,
-   "proj_gp": 2,
-   "cr_games": 0.13,
-   "cr_dress": null,
-   "cr_dress_next": null,
-   "sat_last": false,
-   "cr_matched": true,
-   "nhl_id": 8482515,
-   "cr_why": {
-    "exp_starts": 0.13,
-    "team_games": 3,
-    "share10": 0.0,
-    "n10": 10,
-    "own_pps": 2.56,
-    "g_season_share": 0.03,
-    "season_pps": 2.56,
-    "sched": -0.43,
-    "gs": 0,
-    "p_today": 0.0,
-    "p_today_pre": 0.0,
-    "week_scale": 0.8
-   },
-   "cr_pct": 50,
-   "cr_season_pct": 49
   },
   {
    "id": 5080179,
