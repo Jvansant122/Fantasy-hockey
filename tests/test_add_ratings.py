@@ -5363,6 +5363,29 @@ def test_untagged_goalie_start_capped(monkeypatch):
     assert run((0.85, 0.75), b2b)[1][b2b[0]] == pytest.approx(run((1.0, 1.0), b2b)[1][b2b[0]])
 
 
+def test_untagged_change_goalie_one_day_off_gets_wider_cap(monkeypatch):
+    """Handoff 982 (findings 5631): after the team's one day off, an untagged goalie who did NOT start the team's last game
+    is capped at UNTAGGED_CHANGE_ONE_DAY_CAP (.85), not UNTAGGED_ONE_DAY_OFF_CAP (.75); one who started it keeps .75; the
+    team-night total is kept."""
+    assert rating.UNTAGGED_CHANGE_ONE_DAY_CAP == 0.85
+    base = [(f"2026-10-{d:02d}", 1 if i % 10 else 2) for i, d in enumerate(range(1, 20))]  # no. 1 started most
+
+    def run(last, change_cap, caps=(0.85, 0.75)):
+        monkeypatch.setattr(rating, "UNTAGGED_START_CAP", caps[0])
+        monkeypatch.setattr(rating, "UNTAGGED_ONE_DAY_OFF_CAP", caps[1])
+        monkeypatch.setattr(rating, "UNTAGGED_CHANGE_ONE_DAY_CAP", change_cap)
+        nights, d = {}, "2026-10-22"  # one day off after the Oct 20 game
+        rating.goalie_starts(rating.Model(), "TOR", [1, 2], {"TOR": base + [("2026-10-20", last)]}, {1: 60, 2: 10}, [d],
+                             date.fromisoformat(d), by_date=nights)
+        return nights[1][d], nights[1][d] + nights[2][d]
+    free, tot = run(2, 1.0, caps=(1.0, 1.0))
+    assert free > 0.86, "the fake no. 1 should start over .85 after his partner's start"
+    chg, chg_tot = run(2, 0.85)
+    assert chg == pytest.approx(0.85) and chg_tot == pytest.approx(tot)
+    assert run(2, 0.75)[0] == pytest.approx(0.75)  # the old rule
+    assert run(1, 0.85)[0] == pytest.approx(0.75)  # a repeat keeps .75
+
+
 def test_day_to_day_left_out_of_reporter_lines_scaled(monkeypatch, tmp_path):
     """Handoff 948 (findings 4966): an ESPN day-to-day skater left out of a reporter's or DFO Projections' fresh lines has
     his next game x 0.75 on every run; a 'Last Game' copy, in the lines, no lines, another status or Daily Faceoff's own

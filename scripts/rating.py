@@ -394,6 +394,10 @@ UNTAGGED_START_CAP = 0.85
 # Brier sums, 1 day off none 226.16, .85 221.01, .75 216.44, better in both halves; night 2 of a back-to-back 23.32 with no
 # cap vs 24.89 at .85; 2+ days off even, so .85 stays)
 UNTAGGED_ONE_DAY_OFF_CAP = 0.75
+# ... except a goalie who didn't start the team's last game (a change): .85 for the next game (handoff 982, findings 5631:
+# pinned at .75 such goalies started 139 of 155 at the last run of each slot Oct 13-Dec 13; Brier sums with the partner's share
+# .75 101.99, .85 97.01, better in both halves since Nov 21 and at every run slot; repeats right, 105 of 152)
+UNTAGGED_CHANGE_ONE_DAY_CAP = 0.85
 # early season, each skater's Season moves toward ESPN's draft market: x exp(C x E x (ADP pct - Season pct)), E fading to 0
 # at K team games; off when ESPN's ADP has under MIN distinct values (its stored 2025-26 ADP is all 230). Held out
 # Spearman +0.014 / +0.010 (2023-24 / 2024-25) at the Oct 20 Monday, 0.6 in both folds (findings 556, handoff 757)
@@ -3624,6 +3628,8 @@ def goalie_starts(model, team, goalies, starts_by_team, prev_starts, game_dates,
         ucap = None if night2 else UNTAGGED_ONE_DAY_OFF_CAP if days_since == 2 else UNTAGGED_START_CAP  # by rest (945)
         if d not in confirmed and len(q) > 1 and ucap is not None:  # no Confirmed or Likely tag for him (handoff 944)
             top = max(q, key=q.get)
+            if ucap == UNTAGGED_ONE_DAY_OFF_CAP and ahead == 1 and seq and top != seq[-1]:
+                ucap = max(ucap, UNTAGGED_CHANGE_ONE_DAY_CAP)  # he didn't start the team's last game (handoff 982)
             if top != lk and q[top] > ucap:  # the cut to the others by their chances; the team's total kept
                 cut, rest = q[top] - ucap, sum(v for g, v in q.items() if g != top)
                 q = {g: ucap if g == top else v + cut * (v / rest if rest else 1 / (len(q) - 1)) for g, v in q.items()}
