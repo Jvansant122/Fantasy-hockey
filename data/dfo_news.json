@@ -1,5 +1,5 @@
 {
-"fetched": "2026-12-15T11:11Z",
+"fetched": "2026-12-15T14:11Z",
 "general": {
 "8473422": {
 "cat": "General",
@@ -3406,15 +3406,20 @@
 "ts": "2026-11-14T16:45:43"
 },
 "8482124": {
-"day": "friday",
+"day": "monday",
+"days": [
+"monday",
+"tuesday"
+],
 "indefinite": false,
 "nf": [
-"out"
+"practice"
 ],
-"out_w": true,
+"prac": true,
 "season": false,
+"soft": true,
 "surgery": false,
-"ts": "2026-12-12T02:37:29"
+"ts": "2026-12-15T12:37:59"
 },
 "8482142": {
 "day": "thursday",
@@ -11417,6 +11422,15 @@
 "out"
 ],
 "ts": "2026-12-12T02:37:29"
+},
+{
+"cat": "inj",
+"f": [
+"full",
+"gtd",
+"ret"
+],
+"ts": "2026-12-15T12:37:59"
 }
 ],
 "8482125": [
