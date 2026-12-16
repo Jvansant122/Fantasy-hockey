@@ -39,25 +39,59 @@ def fetch_starters(s, day):
 
     status is Daily Faceoff's label: Confirmed (a team source or beat writer named him), Likely, Unconfirmed."""
     if not NHL_TEAM:
-        load_teams(s)
+        try:
+            load_teams(s)
+        except ValueError:  # the starters page carries its own abbreviations; the check below catches a miss
+            pass
     pp = page_data(s, f"{DF}/starting-goalies/{day.isoformat()}")
     out = []
     for g in pp.get("data", []):
         for side, other in (("home", "away"), ("away", "home")):
             out.append({
-                "team": NHL_TEAM.get(g.get(f"{side}TeamName")), "opp": NHL_TEAM.get(g.get(f"{other}TeamName")), "home": side == "home",
+                "team": NHL_TEAM.get(g.get(f"{side}TeamName")) or nhl_abbrev(g.get(f"{side}TeamName"), g.get(f"{side}TeamAbbreviation")),
+                "opp": NHL_TEAM.get(g.get(f"{other}TeamName")) or nhl_abbrev(g.get(f"{other}TeamName"), g.get(f"{other}TeamAbbreviation")),
+                "home": side == "home",
                 "goalie": g.get(f"{side}GoalieName"), "status": g.get(f"{side}NewsStrengthName"),
                 "news_at": g.get(f"{side}NewsCreatedAt"), "news": g.get(f"{side}NewsDetails"),
                 "source": g.get(f"{side}NewsSourceName"), "start_utc": g.get("dateGmt"),
             })
+    if any(g["team"] is None or g["opp"] is None for g in out):  # unmapped teams match no one (handoff 983)
+        raise ValueError(f"Daily Faceoff starters with unknown teams: {sorted({str(g['team']) for g in out})}")
     return {"date": pp.get("date"), "games": out}
 
 
+# NHL abbrev by Daily Faceoff team name, for a team list without abbreviations: Daily Faceoff replaced the lineup page's
+# sortedTeams (name, shortName, slug) with nhlTeams (name, slug) on Dec 16 2026, and the 6:11 AM page ran with no lineups and
+# no goalie picks (handoff 983)
+NHL_BY_NAME = {
+    "Anaheim Ducks": "ANA", "Boston Bruins": "BOS", "Buffalo Sabres": "BUF", "Calgary Flames": "CGY", "Carolina Hurricanes": "CAR",
+    "Chicago Blackhawks": "CHI", "Colorado Avalanche": "COL", "Columbus Blue Jackets": "CBJ", "Dallas Stars": "DAL",
+    "Detroit Red Wings": "DET", "Edmonton Oilers": "EDM", "Florida Panthers": "FLA", "Los Angeles Kings": "LAK",
+    "Minnesota Wild": "MIN", "Montreal Canadiens": "MTL", "Nashville Predators": "NSH", "New Jersey Devils": "NJD",
+    "New York Islanders": "NYI", "New York Rangers": "NYR", "Ottawa Senators": "OTT", "Philadelphia Flyers": "PHI",
+    "Pittsburgh Penguins": "PIT", "San Jose Sharks": "SJS", "Seattle Kraken": "SEA", "St Louis Blues": "STL",
+    "St. Louis Blues": "STL", "Tampa Bay Lightning": "TBL", "Toronto Maple Leafs": "TOR", "Utah Mammoth": "UTA",
+    "Utah Hockey Club": "UTA", "Vancouver Canucks": "VAN", "Vegas Golden Knights": "VGK", "Washington Capitals": "WSH",
+    "Winnipeg Jets": "WPG"}
+
+
+def nhl_abbrev(name, short=None):
+    """NHL abbrev for a Daily Faceoff team: its own abbreviation if given, else the name map; None if neither."""
+    if short:
+        return DF_TO_NHL.get(short.upper(), short.upper())
+    return NHL_BY_NAME.get(name) or NHL_BY_NAME.get((name or "").replace(".", ""))
+
+
 def load_teams(s):
-    """Daily Faceoff's team list (name, slug, abbrev); also fills NHL_TEAM."""
-    teams = page_data(s, f"{DF}/teams/buffalo-sabres/line-combinations").get("sortedTeams", [])
+    """Daily Faceoff's team list (name, slug); also fills NHL_TEAM. Reads sortedTeams, or nhlTeams once that replaced it."""
+    pp = page_data(s, f"{DF}/teams/buffalo-sabres/line-combinations")
+    teams = pp.get("sortedTeams") or pp.get("nhlTeams") or []
     for t in teams:
-        NHL_TEAM[t["name"]] = DF_TO_NHL.get(t["shortName"], t["shortName"])
+        ab = nhl_abbrev(t.get("name"), t.get("shortName"))
+        if ab:
+            NHL_TEAM[t["name"]] = ab
+    if len(NHL_TEAM) < 30:  # a silent empty list once cost a whole page its lineups and goalie picks (handoff 983)
+        raise ValueError(f"Daily Faceoff team list has {len(NHL_TEAM)} NHL teams")
     return teams
 
 
@@ -75,7 +109,7 @@ def fetch_lineups(s):
     teams = load_teams(s)
     # 4 at a time: one by one, the 32 pages and pauses took about 20 s of a 40 s update (speed audit, Oct 12 2026)
     with ThreadPoolExecutor(4) as ex:
-        return {NHL_TEAM[t["name"]]: v for t, v in zip(teams, ex.map(one, teams))}
+        return {NHL_TEAM[t["name"]]: v for t, v in zip(teams, ex.map(one, teams)) if t.get("name") in NHL_TEAM}
 
 
 DRESSED = {"f1", "f2", "f3", "f4", "d1", "d2", "d3", "d4"}

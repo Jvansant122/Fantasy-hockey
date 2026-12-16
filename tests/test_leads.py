@@ -50,6 +50,35 @@ def test_fetch_starters_maps_teams_and_both_sides():
     assert by_team["NSH"]["opp"] == "TOR" and by_team["NSH"]["status"] == "Likely"  # Daily Faceoff's NAS is the NHL's NSH
 
 
+def test_new_team_list_and_starter_abbreviations():
+    """Handoff 983: Daily Faceoff replaced the lineup page's sortedTeams (name, shortName) with nhlTeams (name, slug) on
+    Dec 16 2026, leaving NHL_TEAM empty and every lineup and goalie pick unmatched. The name map and the starters page's
+    own abbreviations fill in; a team list that maps too few teams, or starters with unknown teams, raise (the update then
+    uses the last logged copy) instead of passing silently."""
+    from datetime import date
+    names = list(dict.fromkeys(leads.NHL_BY_NAME))
+    teams = [{"slug": n.lower().replace(" ", "-"), "name": n} for n in names if n not in ("St. Louis Blues", "Utah Hockey Club")]
+    assert len(teams) == 32 and len(set(leads.NHL_BY_NAME.values())) == 32
+    game = {"homeTeamName": "Nashville Predators", "awayTeamName": "St Louis Blues", "homeGoalieName": "Juuse Saros",
+            "awayGoalieName": "Jordan Binnington", "dateGmt": "2026-12-16T01:00:00Z"}
+    s = FakeSession({"line-combinations": {"nhlTeams": teams}, "starting-goalies": {"date": "2026-12-16", "data": [game]}})
+    by_team = {g["team"]: g for g in leads.fetch_starters(s, date(2026, 12, 16))["games"]}
+    assert by_team["NSH"]["opp"] == "STL" and by_team["STL"]["goalie"] == "Jordan Binnington"
+    assert len(leads.NHL_TEAM) == 32 and leads.NHL_TEAM["Utah Mammoth"] == "UTA"
+    # no team list at all: the starters page's abbreviations still map
+    leads.NHL_TEAM.clear()
+    odd = dict(game, homeTeamName="Preds", awayTeamName="Blues", homeTeamAbbreviation="NAS", awayTeamAbbreviation="STL")
+    s = FakeSession({"line-combinations": {}, "starting-goalies": {"date": "2026-12-16", "data": [odd]}})
+    assert {g["team"] for g in leads.fetch_starters(s, date(2026, 12, 16))["games"]} == {"NSH", "STL"}
+    # neither: raise, never a pick with team None
+    leads.NHL_TEAM.clear()
+    s = FakeSession({"line-combinations": {}, "starting-goalies": {"date": "2026-12-16", "data": [dict(game, homeTeamName="Preds")]}})
+    with pytest.raises(ValueError):
+        leads.fetch_starters(s, date(2026, 12, 16))
+    with pytest.raises(ValueError):
+        leads.load_teams(FakeSession({"line-combinations": {}}))
+
+
 def test_page_without_data_raises():
     with pytest.raises(ValueError):
         leads.page_data(FakeSession({}), "https://example.com/x")
