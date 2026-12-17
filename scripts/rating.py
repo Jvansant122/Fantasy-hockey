@@ -1310,6 +1310,7 @@ NHL_CACHE = os.environ.get("NHL_CACHE")
 CACHE_SETTLED_DAYS = 3  # a week whose last day is at least this many days before today is cached
 
 
+STATS_FALLBACKS = []  # stats reports this run read from the last saved copy because the API failed (handoff 984)
 STATS_PAGE = 100  # the stats API returns at most 100 rows a call since Nov 19 2026, whatever the limit asked
 
 
@@ -1344,8 +1345,28 @@ def stats_report(s, report, season, start=None, end=None, teams=False):
             return json.loads(path.read_text())
         except (OSError, ValueError):
             pass
-    data = stats_rows(s, report, isAggregate="false" if start or teams else "true", isGame="true" if start else "false",
-                      cayenneExp=exp)
+    last = None
+    if NHL_CACHE:  # the newest answer to this query, for when the API is down (handoff 984)
+        last = Path(NHL_CACHE) / "last" / f"{report.replace('/', '-')}_{season}_{start or ('teams' if teams else 'season')}.json"
+    try:
+        data = stats_rows(s, report, isAggregate="false" if start or teams else "true", isGame="true" if start else "false",
+                          cayenneExp=exp)
+    except (requests.RequestException, KeyError, ValueError) as e:
+        try:
+            data = json.loads(last.read_text()) if last is not None else None
+        except (OSError, ValueError):
+            data = None
+        if not isinstance(data, list):
+            raise
+        STATS_FALLBACKS.append(report)
+        print(f"NHL stats {report} {season} {start or ''} unavailable ({e!r}); using the last saved copy", file=sys.stderr)
+        return data
+    if last is not None:
+        try:
+            last.parent.mkdir(parents=True, exist_ok=True)
+            last.write_text(json.dumps(data))
+        except OSError as e:
+            print(f"NHL cache write failed: {e}", file=sys.stderr)
     if path is not None:
         try:
             path.parent.mkdir(parents=True, exist_ok=True)

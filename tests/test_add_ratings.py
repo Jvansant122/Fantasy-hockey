@@ -1916,7 +1916,34 @@ def test_finished_weeks_of_nhl_stats_are_cached(monkeypatch, tmp_path):
     rating.stats_report(S(), "skater/summary", 20262027, "2026-10-13", "2026-10-19")  # ended yesterday: not cached
     rating.stats_report(S(), "skater/summary", 20262027)
     rating.stats_report(S(), "skater/summary", 20262027)  # season totals: not cached
-    assert len(calls) == 5 and len(list(tmp_path.iterdir())) == 1
+    assert len(calls) == 5 and len([f for f in tmp_path.iterdir() if f.is_file()]) == 1
+
+
+def test_nhl_stats_outage_uses_last_saved_copy(monkeypatch, tmp_path):
+    """When the stats API fails (Dec 17 2026: every query answered 400 "Unsupported request", so the 6:11 AM page had no
+    Claude Rating), a query reads the newest answer an earlier run saved; with no saved copy it still raises (handoff 984)."""
+    monkeypatch.setattr(rating, "NHL_CACHE", str(tmp_path))
+    monkeypatch.setattr(rating, "et_date", lambda: date(2026, 12, 17))
+    monkeypatch.setattr(rating.time, "sleep", lambda x: None)
+    monkeypatch.setattr(rating, "STATS_FALLBACKS", [])
+    down = []
+
+    class S:
+        def get(self, url, params=None, headers=None, timeout=None):
+            if down:
+                raise requests.HTTPError("400 Client Error: Bad Request")
+            return Resp({"data": [{"playerId": 8, "cayenne": params.get("cayenneExp")}]})
+    week = rating.stats_report(S(), "skater/summary", 20262027, "2026-12-13", "2026-12-15")
+    totals = rating.stats_report(S(), "skater/summary", 20262027)
+    teams = rating.stats_report(S(), "skater/summary", 20262027, teams=True)
+    down.append(1)
+    # next day the current week's span ends a day later: the saved copy (through Dec 15) stands in
+    assert rating.stats_report(S(), "skater/summary", 20262027, "2026-12-13", "2026-12-16") == week
+    assert rating.stats_report(S(), "skater/summary", 20262027) == totals
+    assert rating.stats_report(S(), "skater/summary", 20262027, teams=True) == teams
+    assert rating.STATS_FALLBACKS == ["skater/summary"] * 3
+    with pytest.raises(requests.RequestException):
+        rating.stats_report(S(), "skater/realtime", 20262027)
 
 
 def test_pulled_goalie_loses_a_little_season_share():
