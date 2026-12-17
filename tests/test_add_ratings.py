@@ -1926,6 +1926,7 @@ def test_nhl_stats_outage_uses_last_saved_copy(monkeypatch, tmp_path):
     monkeypatch.setattr(rating, "et_date", lambda: date(2026, 12, 17))
     monkeypatch.setattr(rating.time, "sleep", lambda x: None)
     monkeypatch.setattr(rating, "STATS_FALLBACKS", [])
+    monkeypatch.setattr(rating, "STATS_SEED", tmp_path / "seed")
     down = []
 
     class S:
@@ -1944,6 +1945,41 @@ def test_nhl_stats_outage_uses_last_saved_copy(monkeypatch, tmp_path):
     assert rating.STATS_FALLBACKS == ["skater/summary"] * 3
     with pytest.raises(requests.RequestException):
         rating.stats_report(S(), "skater/realtime", 20262027)
+
+
+def test_nhl_stats_outage_falls_back_to_the_committed_seed(monkeypatch, tmp_path):
+    """A query with no last saved copy (a season total no run had asked for since the copies began, Dec 17 2026) reads the
+    committed seed built from the research cache; so do relief appearances. The run's own last copy wins over the seed."""
+    import gzip
+    seed = tmp_path / "seed"
+    seed.mkdir()
+    (seed / "skater-summary_20252026_teams.json.gz").write_bytes(gzip.compress(json.dumps([{"playerId": 5, "src": "seed"}]).encode()))
+    (seed / "goalie-summary_20252026_relief.json.gz").write_bytes(gzip.compress(json.dumps(
+        [{"playerId": 31, "saves": 10, "goalsAgainst": 1}]).encode()))
+    monkeypatch.setattr(rating, "STATS_SEED", seed)
+    monkeypatch.setattr(rating, "NHL_CACHE", str(tmp_path / "cache"))
+    monkeypatch.setattr(rating.time, "sleep", lambda x: None)
+    monkeypatch.setattr(rating, "STATS_FALLBACKS", [])
+
+    class Down:
+        def get(self, url, params=None, headers=None, timeout=None):
+            raise requests.HTTPError("400 Client Error: Bad Request")
+    assert rating.stats_report(Down(), "skater/summary", 20252026, teams=True) == [{"playerId": 5, "src": "seed"}]
+    assert rating.relief_points(Down(), 20252026) == {31: pytest.approx(1.0)}
+    last = tmp_path / "cache" / "last"
+    last.mkdir(parents=True)
+    (last / "skater-summary_20252026_teams.json").write_text(json.dumps([{"playerId": 5, "src": "last"}]))
+    assert rating.stats_report(Down(), "skater/summary", 20252026, teams=True) == [{"playerId": 5, "src": "last"}]
+    assert rating.STATS_FALLBACKS == ["skater/summary", "goalie/summary relief", "skater/summary"]
+    assert rating.relief_points(Down(), 20242025) == {}  # no seed for it: empty, as before
+
+
+def test_committed_stats_seed_files_read():
+    """Every committed seed file is a gzipped list of rows with player ids (handoff 984)."""
+    import gzip
+    for f in rating.STATS_SEED.glob("*.json.gz"):
+        rows = json.loads(gzip.decompress(f.read_bytes()))
+        assert isinstance(rows, list) and all("playerId" in r for r in rows[:5]), f.name
 
 
 def test_pulled_goalie_loses_a_little_season_share():
