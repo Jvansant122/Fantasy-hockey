@@ -13,6 +13,7 @@ import math
 import os
 import re
 import sys
+import threading
 import time
 import unicodedata
 from concurrent.futures import ThreadPoolExecutor
@@ -1333,6 +1334,144 @@ def stats_saved(name, last=None):
         if isinstance(data, list):
             return data
     return None
+# Nights the saved copy misses (a game played after the outage began), rebuilt from api-web's box score, play-by-play and
+# the shift chart (handoff 987; findings 5696: league points match the stats feed on 1,866 of 1,872 skater-games, 5697:
+# TOI within 2 s, PP TOI within 8 s on average). {(season, start, end): {report: rows}}, once per run.
+APIWEB_REPORTS = {}
+APIWEB_LOCK = threading.Lock()
+APIWEB_DONE = ("OFF", "FINAL")
+
+
+def _secs(t):
+    m = _mmss(t)
+    return int(m) if m is not None else 0
+
+
+def apiweb_game_rows(s, gid):
+    """{report: rows} for one finished game in the NHL stats API's per-game row shape (the fields the rating reads)."""
+    box = nhl_get(s, f"{NHL_WEB}/gamecenter/{gid}/boxscore").json()
+    pbp = nhl_get(s, f"{NHL_WEB}/gamecenter/{gid}/play-by-play").json()
+    home_id = box["homeTeam"]["id"]
+    names = {r["playerId"]: " ".join(filter(None, ((r.get("firstName") or {}).get("default"), (r.get("lastName") or {}).get("default"))))
+             for r in pbp.get("rosterSpots") or []}
+    pos = {r["playerId"]: r.get("positionCode") for r in pbp.get("rosterSpots") or []}
+
+    def sides(code, home):  # (own skaters, opponent skaters) for one team, a pulled goalie's extra skater taken off
+        ag, ask, hsk, hg = (int(c) for c in code)
+        h, a = hsk - (hg == 0), ask - (ag == 0)
+        return (h, a) if home else (a, h)
+    ppp, shp, attempts = {}, {}, {}
+    plays = [e for e in pbp.get("plays") or [] if ((e.get("periodDescriptor") or {}).get("periodType") != "SO")]
+    for e in plays:
+        d, kind = e.get("details") or {}, e.get("typeDescKey")
+        if kind in ("missed-shot", "blocked-shot") and d.get("shootingPlayerId"):
+            attempts[d["shootingPlayerId"]] = attempts.get(d["shootingPlayerId"], 0) + 1
+        if kind != "goal" or not str(e.get("situationCode") or "").isdigit() or len(e["situationCode"]) != 4:
+            continue
+        own, opp = sides(e["situationCode"], d.get("eventOwnerTeamId") == home_id)
+        for k in ("scoringPlayerId", "assist1PlayerId", "assist2PlayerId"):
+            if d.get(k) and own != opp:
+                tally = ppp if own > opp else shp
+                tally[d[k]] = tally.get(d[k], 0) + 1
+    # power-play and short-handed seconds: each shift's overlap with the stretches between events where his team had
+    # more (fewer) skaters; no chart, no PP TOI rows (the rating reads them as 0)
+    segs = {}
+    timed = [e for e in plays if str(e.get("situationCode") or "").isdigit() and len(e["situationCode"]) == 4
+             and _mmss(e.get("timeInPeriod")) is not None]
+    for i, e in enumerate(timed):
+        per = (e.get("periodDescriptor") or {}).get("number", 1)
+        nxt = timed[i + 1] if i + 1 < len(timed) and (timed[i + 1].get("periodDescriptor") or {}).get("number", 1) == per else None
+        t0 = _secs(e["timeInPeriod"])
+        t1 = _secs(nxt["timeInPeriod"]) if nxt else t0
+        h, a = sides(e["situationCode"], True)
+        if t1 > t0 and h != a:
+            segs.setdefault(per, []).append((t0, t1, 1 if h > a else -1))
+    try:
+        chart = nhl_get(s, f"{NHL_STATS}/shiftcharts", cayenneExp=f"gameId={gid}").json().get("data") or []
+    except (requests.RequestException, ValueError) as e:
+        print(f"Shift chart {gid} failed: {e!r}", file=sys.stderr)
+        chart = []
+    pp, sh = {}, {}
+    for x in chart:
+        if x.get("typeCode") != 517 or _mmss(x.get("startTime")) is None or _mmss(x.get("endTime")) is None:
+            continue
+        a0, a1, sign = _secs(x["startTime"]), _secs(x["endTime"]), 1 if x.get("teamId") == home_id else -1
+        for t0, t1, adv in segs.get(x.get("period"), ()):
+            over = max(0, min(a1, t1) - max(a0, t0))
+            if over:
+                tally = pp if adv * sign > 0 else sh
+                tally[x["playerId"]] = tally.get(x["playerId"], 0) + over
+    out = {"skater/summary": [], "skater/realtime": [], "skater/timeonice": [], "goalie/summary": []}
+    stats = box.get("playerByGameStats") or {}
+    for side in ("awayTeam", "homeTeam"):
+        team, t = box[side]["abbrev"], stats.get(side) or {}
+        base = lambda q: {"playerId": q["playerId"], "gameId": gid, "gameDate": box["gameDate"], "teamAbbrev": team,
+                          "homeRoad": "H" if side == "homeTeam" else "R"}
+        for q in (t.get("forwards") or []) + (t.get("defense") or []):
+            i, toi = q["playerId"], _secs(q.get("toi"))
+            name = names.get(i) or (q.get("name") or {}).get("default")
+            out["skater/summary"].append({**base(q), "skaterFullName": name, "positionCode": pos.get(i) or q.get("position"),
+                                          "timeOnIcePerGame": float(toi), "goals": q.get("goals") or 0,
+                                          "assists": q.get("assists") or 0, "points": q.get("points") or 0,
+                                          "ppPoints": ppp.get(i, 0), "shPoints": shp.get(i, 0), "shots": q.get("sog") or 0,
+                                          "penaltyMinutes": q.get("pim") or 0, "gamesPlayed": 1})
+            out["skater/realtime"].append({**base(q), "hits": q.get("hits") or 0, "blockedShots": q.get("blockedShots") or 0,
+                                           "totalShotAttempts": (q.get("sog") or 0) + attempts.get(i, 0)})
+            if chart:
+                out["skater/timeonice"].append({**base(q), "timeOnIce": toi, "ppTimeOnIce": pp.get(i, 0),
+                                                "shTimeOnIce": sh.get(i, 0)})
+        played = [q for q in t.get("goalies") or [] if _secs(q.get("toi"))]
+        for q in played:
+            dec, ga = q.get("decision"), q.get("goalsAgainst") or 0
+            out["goalie/summary"].append({
+                **base(q), "goalieFullName": names.get(q["playerId"]) or (q.get("name") or {}).get("default"),
+                "gamesPlayed": 1, "gamesStarted": 1 if q.get("starter") else 0, "goalsAgainst": ga,
+                "timeOnIce": _secs(q.get("toi")), "saves": q.get("saves") or 0, "shotsAgainst": q.get("shotsAgainst") or 0,
+                "wins": int(dec == "W"), "losses": int(dec == "L"), "otLosses": int(dec == "O"),
+                "shutouts": int(dec == "W" and ga == 0 and len(played) == 1)})
+    return out
+
+
+def apiweb_reports(s, season, start, end):
+    """Every finished regular-season game from start to end (dates, ET) as stats-API rows, {report: rows} (handoff 987).
+    A game api-web can't read is left out; no schedule, nothing."""
+    key = (season, start, end)
+    with APIWEB_LOCK:
+        if key in APIWEB_REPORTS:
+            return APIWEB_REPORTS[key]
+        try:
+            days = nhl_get(s, f"{NHL_WEB}/schedule/{start}").json().get("gameWeek") or []
+        except (requests.RequestException, ValueError) as e:
+            print(f"No api-web schedule for {start}: {e!r}", file=sys.stderr)
+            days = []
+        gids = sorted(g["id"] for d in days if start <= d.get("date", "") <= end for g in d.get("games") or []
+                      if g.get("gameType") == 2 and g.get("gameState") in APIWEB_DONE and str(g.get("season")) in (str(season), "None"))
+
+        def one(gid):
+            try:
+                return apiweb_game_rows(s, gid)
+            except (requests.RequestException, ValueError, KeyError, TypeError) as e:
+                print(f"api-web game {gid} unreadable: {e!r}", file=sys.stderr)
+                return {}
+        out = {}
+        for rows in pmap(one, gids):
+            for rep, rs in rows.items():
+                out.setdefault(rep, []).extend(rs)
+        APIWEB_REPORTS[key] = out
+        return out
+
+
+def fill_missing_games(s, report, season, start, end, data):
+    """The saved copy plus the games in its span it doesn't have, from api-web (handoff 987); None if neither has rows."""
+    if not start or report not in ("skater/summary", "skater/realtime", "skater/timeonice", "goalie/summary"):
+        return data
+    have = {r.get("gameId") for r in data or ()}
+    extra = [r for r in apiweb_reports(s, season, start, end).get(report, []) if r["gameId"] not in have]
+    if extra:
+        print(f"NHL stats {report} {start}: {len({r['gameId'] for r in extra})} games added from api-web box scores", file=sys.stderr)
+    return (data or []) + extra if data is not None or extra else None
+
+
 STATS_PAGE = 100  # the stats API returns at most 100 rows a call since Nov 19 2026, whatever the limit asked
 
 
@@ -1373,7 +1512,7 @@ def stats_report(s, report, season, start=None, end=None, teams=False):
         data = stats_rows(s, report, isAggregate="false" if start or teams else "true", isGame="true" if start else "false",
                           cayenneExp=exp)
     except (requests.RequestException, KeyError, ValueError) as e:
-        data = stats_saved(name, last)
+        data = fill_missing_games(s, report, season, start, end, stats_saved(name, last))
         if data is None:
             raise
         STATS_FALLBACKS.append(report)

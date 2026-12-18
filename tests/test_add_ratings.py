@@ -1975,6 +1975,111 @@ def test_nhl_stats_outage_falls_back_to_the_committed_seed(monkeypatch, tmp_path
     assert rating.relief_points(Down(), 20242025) == {}  # no seed for it: empty, as before
 
 
+def _apiweb_game():
+    """One finished game, STL at BOS on Dec 17: a power-play goal by 11 (assist 12), a goal with BOS's goalie pulled, BOS's
+    starter beaten (W for STL's 30, who played it all), a missed and a blocked attempt by 11."""
+    box = {"gameDate": "2026-12-17", "awayTeam": {"id": 19, "abbrev": "STL"}, "homeTeam": {"id": 6, "abbrev": "BOS"},
+           "playerByGameStats": {
+               "awayTeam": {"forwards": [{"playerId": 11, "name": {"default": "A. One"}, "position": "C", "goals": 1, "assists": 0,
+                                          "points": 1, "sog": 3, "hits": 2, "blockedShots": 1, "pim": 2, "toi": "18:30"},
+                                         {"playerId": 12, "name": {"default": "B. Two"}, "position": "L", "goals": 1, "assists": 1,
+                                          "points": 2, "sog": 1, "hits": 0, "blockedShots": 0, "pim": 0, "toi": "15:00"}],
+                            "defense": [], "goalies": [
+                                {"playerId": 30, "starter": True, "decision": "W", "goalsAgainst": 0, "saves": 25,
+                                 "shotsAgainst": 25, "toi": "60:00"},
+                                {"playerId": 31, "starter": False, "goalsAgainst": 0, "saves": 0, "shotsAgainst": 0, "toi": "00:00"}]},
+               "homeTeam": {"forwards": [], "defense": [{"playerId": 21, "name": {"default": "C. Three"}, "position": "D",
+                                                         "goals": 0, "assists": 0, "points": 0, "sog": 0, "hits": 4,
+                                                         "blockedShots": 3, "pim": 0, "toi": "22:10"}],
+                            "goalies": [{"playerId": 40, "starter": True, "decision": "L", "goalsAgainst": 1, "saves": 30,
+                                         "shotsAgainst": 31, "toi": "58:00"}]}}}
+    per = lambda n: {"number": n, "periodType": "REG"}
+    pbp = {"rosterSpots": [{"playerId": 11, "firstName": {"default": "Al"}, "lastName": {"default": "One"}, "positionCode": "C"},
+                           {"playerId": 12, "firstName": {"default": "Bo"}, "lastName": {"default": "Two"}, "positionCode": "L"},
+                           {"playerId": 21, "firstName": {"default": "Cy"}, "lastName": {"default": "Three"}, "positionCode": "D"},
+                           {"playerId": 30, "firstName": {"default": "Gus"}, "lastName": {"default": "Goalie"}, "positionCode": "G"}],
+           "plays": [
+               {"typeDescKey": "faceoff", "periodDescriptor": per(1), "timeInPeriod": "00:00", "situationCode": "1551"},
+               {"typeDescKey": "penalty", "periodDescriptor": per(1), "timeInPeriod": "05:00", "situationCode": "1541"},
+               {"typeDescKey": "goal", "periodDescriptor": per(1), "timeInPeriod": "06:00", "situationCode": "1541",
+                "details": {"eventOwnerTeamId": 19, "scoringPlayerId": 11, "assist1PlayerId": 12}},
+               {"typeDescKey": "missed-shot", "periodDescriptor": per(1), "timeInPeriod": "07:00", "situationCode": "1551",
+                "details": {"shootingPlayerId": 11}},
+               {"typeDescKey": "blocked-shot", "periodDescriptor": per(2), "timeInPeriod": "01:00", "situationCode": "1551",
+                "details": {"shootingPlayerId": 11, "blockingPlayerId": 21}},
+               {"typeDescKey": "goal", "periodDescriptor": per(3), "timeInPeriod": "19:00", "situationCode": "1560",
+                "details": {"eventOwnerTeamId": 19, "scoringPlayerId": 12}},
+               {"typeDescKey": "goal", "periodDescriptor": {"number": 5, "periodType": "SO"}, "timeInPeriod": "00:00",
+                "situationCode": "1010", "details": {"eventOwnerTeamId": 19, "scoringPlayerId": 11}}]}
+    shifts = [{"typeCode": 517, "playerId": 11, "teamId": 19, "period": 1, "startTime": "04:30", "endTime": "06:00"},
+              {"typeCode": 517, "playerId": 21, "teamId": 6, "period": 1, "startTime": "05:30", "endTime": "06:00"}]
+    return box, pbp, shifts
+
+
+def test_stats_outage_fills_missing_nights_from_box_scores(monkeypatch, tmp_path):
+    """While the stats API is down, games after the saved copy come from api-web's box score, play-by-play and the shift
+    chart in the stats API's row shape: Dec 17 2026's games were missing, so 8 skaters who dressed showed as sitting and 6 who
+    sat as playing (handoff 987). A new week with no saved copy still gets its games; with api-web down too it raises."""
+    monkeypatch.setattr(rating, "NHL_CACHE", str(tmp_path))
+    monkeypatch.setattr(rating, "et_date", lambda: date(2026, 12, 18))
+    monkeypatch.setattr(rating.time, "sleep", lambda x: None)
+    monkeypatch.setattr(rating, "STATS_FALLBACKS", [])
+    monkeypatch.setattr(rating, "STATS_SEED", tmp_path / "seed")
+    monkeypatch.setattr(rating, "APIWEB_REPORTS", {})
+    box, pbp, shifts = _apiweb_game()
+    calls, web_down = [], []
+    old = {"playerId": 11, "gameId": 2026020540, "gameDate": "2026-12-15", "skaterFullName": "Al One"}
+
+    class S:
+        def get(self, url, params=None, headers=None, timeout=None):
+            calls.append(url)
+            if "shiftcharts" in url:
+                return Resp({"data": shifts})
+            if "/stats/rest/" in url:
+                raise requests.HTTPError("400 Client Error: Bad Request")
+            if web_down:
+                raise requests.ConnectionError("down")
+            if "/schedule/" in url:
+                game = lambda gid, state: {"id": gid, "gameType": 2, "gameState": state, "season": 20262027}
+                return Resp({"gameWeek": [{"date": "2026-12-15", "games": [game(2026020540, "OFF")]},
+                                          {"date": "2026-12-17", "games": [game(2026020551, "OFF")]},
+                                          {"date": "2026-12-18", "games": [game(2026020560, "LIVE")]}]})
+            if url.endswith("/boxscore"):
+                return Resp(box)
+            if url.endswith("/play-by-play"):
+                return Resp(pbp)
+            raise AssertionError(url)
+    last = tmp_path / "last"
+    last.mkdir()
+    (last / "skater-summary_20262027_2026-12-13.json").write_text(json.dumps([old]))
+    rows = rating.stats_report(S(), "skater/summary", 20262027, "2026-12-13", "2026-12-17")
+    assert rows[0] == old and [r["playerId"] for r in rows[1:]] == [11, 12, 21]  # the saved game kept, Dec 17 added
+    one, two, three = rows[1:]
+    assert one["skaterFullName"] == "Al One" and one["teamAbbrev"] == "STL" and one["homeRoad"] == "R"
+    assert one["ppPoints"] == 1 and two["ppPoints"] == 1 and two["shPoints"] == 0  # the 5-on-4 goal; the empty-net one is even
+    assert one["goals"] == 1 and one["shots"] == 3 and one["timeOnIcePerGame"] == 18 * 60 + 30 and one["gameDate"] == "2026-12-17"
+    assert three["positionCode"] == "D" and three["homeRoad"] == "H"
+    rt = {r["playerId"]: r for r in rating.stats_report(S(), "skater/realtime", 20262027, "2026-12-13", "2026-12-17")}
+    assert rt[11]["totalShotAttempts"] == 5 and rt[21]["hits"] == 4 and rt[21]["blockedShots"] == 3  # 3 on goal, missed, blocked
+    toi = {r["playerId"]: r for r in rating.stats_report(S(), "skater/timeonice", 20262027, "2026-12-13", "2026-12-17")}
+    assert toi[11]["ppTimeOnIce"] == 60 and toi[11]["shTimeOnIce"] == 0  # on 4:30-6:00, power play from 5:00
+    assert toi[21]["shTimeOnIce"] == 30 and toi[12]["ppTimeOnIce"] == 0
+    goalies = {r["playerId"]: r for r in rating.stats_report(S(), "goalie/summary", 20262027, "2026-12-13", "2026-12-17")}
+    assert set(goalies) == {30, 40}  # the backup who never went in has no row, as in the stats API
+    assert goalies[30]["wins"] == 1 and goalies[30]["shutouts"] == 1 and goalies[30]["gamesStarted"] == 1
+    assert goalies[40]["losses"] == 1 and goalies[40]["shutouts"] == 0 and goalies[40]["timeOnIce"] == 58 * 60
+    assert rating.goalie_fp(goalies[30]) == pytest.approx(2 + 5 + 3)
+    # each game read once a run, whatever the report (the Dec 15 one too: no saved copy of the other reports has it)
+    assert sum("/boxscore" in u for u in calls) == 2
+    # Sunday: a new week no run saved before the outage
+    new_week = rating.stats_report(S(), "skater/summary", 20262027, "2026-12-17", "2026-12-17")
+    assert [r["playerId"] for r in new_week] == [11, 12, 21]
+    web_down.append(1)
+    monkeypatch.setattr(rating, "APIWEB_REPORTS", {})
+    with pytest.raises(requests.RequestException):
+        rating.stats_report(S(), "skater/summary", 20262027, "2026-12-20", "2026-12-20")
+
+
 def test_committed_stats_seed_files_read():
     """Every committed seed file is a gzipped list of rows with player ids (handoff 984)."""
     import gzip
