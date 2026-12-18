@@ -1,3 +1,5 @@
+import gzip
+import json
 import sys
 from pathlib import Path
 
@@ -5,6 +7,19 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
+RATED_FIXTURE = ROOT / "tests" / "fixtures" / "rated_players.json.gz"  # main's last rated players.json (Dec 16 2026, 5:11 PM ET)
+
+
+def site_data_text(live=None):
+    """The players.json the page and data-contract tests run on: main's real data when it carries the Claude Rating,
+    else the last rated copy in tests/fixtures. A run during an outage upstream of the rating (the NHL stats API
+    answered 400 from Dec 17 2026) publishes data with rated False; check_data fails that run so Jack hears of it,
+    and test_page.test_todays_data_loads_even_unrated still loads that real file. Without this, every PR's Tests
+    check went red on data no PR may change (handoff 265), including the PR that restores the ratings."""
+    live = (ROOT / "data" / "players.json").read_text() if live is None else live
+    if json.loads(live).get("rated"):
+        return live
+    return gzip.decompress(RATED_FIXTURE.read_bytes()).decode()
 
 
 @pytest.fixture(autouse=True)

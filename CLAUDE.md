@@ -34,6 +34,7 @@ python -m pytest -n auto
 No network or secrets needed: every ESPN, NHL, MoneyPuck and Daily Faceoff call is faked.
 
 - `tests/test_add_ratings.py` runs `add_ratings` end to end on a tiny made-up league. `fetch.py` catches rating errors so the site still publishes without ratings, so this test is the only thing that catches a broken rating before merge.
+- When main's `data/players.json` is unrated (an outage upstream of the rating, like the NHL stats API's 400s from Dec 17 2026), the page and data-contract tests run on the last rated copy in `tests/fixtures/rated_players.json.gz` (`conftest.site_data_text`) and `test_todays_data_loads_even_unrated` still loads the real file; `check_data` keeps failing the update run so Jack hears of it. Refresh the fixture from a rated main `players.json` when the page starts reading a new field.
 - `tests/test_site_contract.py` checks `data/players.json` has every field `index.html` reads, and that the page's script parses (`node --check`). If you add a `p.<field>` to the page, add it to the data too; if you rename a field in `fetch.py` or `rating.py`, update the page.
 - Tests check invariants (fields present, probabilities in range, long-term injured players at 0, confirmed starters honoured), not exact rating values, so a deliberate rating change shouldn't need test edits unless it changes those rules.
 

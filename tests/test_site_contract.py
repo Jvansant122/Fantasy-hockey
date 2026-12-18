@@ -9,14 +9,14 @@ import subprocess
 
 import pytest
 
-from conftest import ROOT, reopen_tonight
+from conftest import ROOT, reopen_tonight, site_data_text
 
 import check_data
 
 
 @pytest.fixture(scope="module")
 def data():
-    d = json.loads((ROOT / "data" / "players.json").read_text())
+    d = json.loads(site_data_text())
     # data written before handoff 492 gave a waiver goalie start chances on nights before he clears (G6): rebuild those
     # goalies as the fixed rating writes them, so the rules are tested on the rest of the file until main's data catches up
     for p in d["players"]:
