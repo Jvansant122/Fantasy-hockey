@@ -799,6 +799,7 @@ def test_scratched_defenseman_early_in_the_season_keeps_more_season_share(monkey
 def test_skater_who_left_last_game_early_rarely_dresses(monkeypatch, tmp_path):
     """Dressed for the last game but played under 40% of his average ice time: big dress cut for the next games, until
     ESPN flags him; 40-55% a small one for two games (findings 165)."""
+    monkeypatch.setattr(rating, "DTD_NEXT_FLOOR", 0.0)  # the day-to-day floor (985) is tested on its own
     monkeypatch.setattr(rating, "TAGGED_LATER_LOGIT", 0.0)  # pins the caps under handoff 936's later-game shift
     monkeypatch.setattr(rating, "DTD_QUIET_LOGIT", 0.0)  # handoff 846's no-news shift aside: the caps on their own
     monkeypatch.setattr(rating, "INJURY_LOG", tmp_path / "injury_log.jsonl")
@@ -3809,6 +3810,7 @@ def test_next_game_call_rules():
 def test_day_ahead_and_left_game_news_reach_the_rating(monkeypatch, tmp_path):
     """Handoffs 858-859 end to end: a day-ahead return naming the game's day lifts his next game to 0.93 (or none when it
     names another day); "left the game and did not return" caps it at 0.30 and the one after at 0.35."""
+    monkeypatch.setattr(rating, "DTD_NEXT_FLOOR", 0.0)  # the day-to-day floor (985) is tested on its own
     from datetime import datetime, timezone
     monkeypatch.setattr(rating, "utcnow", lambda: datetime(2026, 10, 9, 16, tzinfo=timezone.utc))
     starts = {"2026-10-09": "2026-10-09T23:00:00Z", "2026-10-11": "2026-10-11T23:00:00Z"}  # Friday and Sunday, 7 PM ET
@@ -4540,6 +4542,7 @@ def test_first_game_back_scores_less(monkeypatch, tmp_path):
 def test_day_to_day_by_news_age_and_flag_age(monkeypatch, tmp_path):
     """Handoff 881 (joint with 846, findings 4488): bare day-to-day news under 16 / 48 / 72 h before his next puck caps that
     game at 0.05 / 0.15 / 0.3 and skips the 846 lift; ESPN's day-to-day flag 2+ days old after a missed game floors it 0.65."""
+    monkeypatch.setattr(rating, "DTD_NEXT_FLOOR", 0.0)  # the day-to-day floor (985) is tested on its own
     import json
     from datetime import date, datetime, timezone
     assert rating.DTD_AGE_CAPS == ((16, 0.05), (48, 0.15), (72, 0.3)) and rating.DTD_OLD_FLAG_FLOOR == 0.65
@@ -5216,6 +5219,7 @@ def test_day_to_day_in_reporter_lines_raised(monkeypatch, tmp_path):
     by a reporter or DFO Projections, has tonight's chance raised to 0.75 + 0.4 x (chance - 0.75) when higher, morning or
     midday; a 'Last Game' copy, out of the lines, no lines read, no game today, another status or Daily Faceoff's own call
     keep the number."""
+    monkeypatch.setattr(rating, "DTD_NEXT_FLOOR", 0.0)  # the day-to-day floor (985) is tested on its own
     monkeypatch.setattr(rating, "DTD_PLAYED_LAST_MIN", 2.0)  # handoff 979 has its own test
     from datetime import datetime, timezone
     assert (rating.DTD_MORNING_MID, rating.DTD_MORNING_K) == (0.75, 0.4)
@@ -5312,6 +5316,7 @@ def test_day_to_day_in_reporter_lines_floored(monkeypatch, tmp_path):
     """Handoff 954 (findings 4974): an ESPN day-to-day skater in a reporter's or DFO Projections' fresh lines shows at least
     0.75 for that game, on game day and the day before when his team is idle today; a 'Last Game' copy, no source, out of
     the lines, a team that plays today with no game in sight, or another status keep the number."""
+    monkeypatch.setattr(rating, "DTD_NEXT_FLOOR", 0.0)  # the day-to-day floor (985) is tested on its own
     monkeypatch.setattr(rating, "DTD_PLAYED_LAST_MIN", 2.0)  # handoff 979 has its own test
     from datetime import datetime, timezone
     assert rating.DTD_IN_REPORTER_LINES_FLOOR == 0.75
@@ -5643,3 +5648,30 @@ def test_ir_game_day_cap_follows_the_run_time(monkeypatch, tmp_path):
         return rate(monkeypatch, tmp_path, [p])["Auston Matthews"]
     got = [run(h)["cr_dress_next"] for h in (12, 14, 15, 17, 18, 21)]
     assert got == pytest.approx([0.05, 0.05, 0.03, 0.03, 0.02, 0.02], abs=0.001)
+
+
+def test_day_to_day_next_game_floor(monkeypatch, tmp_path):
+    """Handoffs 985/986 (findings 5715-5717): an ESPN day-to-day skater shown under .25 for his next game counts at least
+    .25 there, last of all; left out of a named source's fresh Daily Faceoff lines, another status or no game keep the number."""
+    from datetime import datetime, timezone
+    assert rating.DTD_NEXT_FLOOR == 0.25
+    monkeypatch.setattr(rating, "utcnow", lambda: datetime(2026, 10, 9, 17, tzinfo=timezone.utc))
+
+    def run(floor, injury="DAY_TO_DAY", news=None, **kw):
+        monkeypatch.setattr(rating, "DTD_NEXT_FLOOR", floor)
+        p = dict(espn(101, "Auston Matthews", "TOR", "C", injury=injury), today_start="2026-10-09T23:00:00Z", **kw)
+        return rate(monkeypatch, tmp_path, [p], **({"dfo_news": news} if news else {}))["Auston Matthews"]
+    out = {"fetched": "2026-10-09T10:30Z", "injuries": {}, "roster-moves": {},
+           "line-matches": {"1": {"ts": "2026-10-09T10:00:00", "lc": "out"}}}
+    off = run(0.0, news=out)
+    q = off["cr_dress_next"]
+    assert 0.001 < q < 0.25, "Daily Faceoff's out call should put the fake day-to-day skater under .25"
+    on = run(0.25, news=out)
+    assert on["cr_dress_next"] == pytest.approx(0.25) and on["cr_why"]["dtd_floor"] == pytest.approx(0.25 - q, abs=0.011)
+    assert on["cr_games"] == pytest.approx(off["cr_games"] + 0.25 - q, abs=0.02)
+    assert on["cr"] == pytest.approx(on["cr_fpg"] * on["cr_games"], abs=0.02)
+    for kw in ({"dfo_out": True, "dfo_src": "Jane Reporter"}, {"injury": "OUT"}):
+        a, b = run(0.25, news=out, **kw), run(0.0, news=out, **kw)
+        assert a["cr_dress_next"] == pytest.approx(b["cr_dress_next"], abs=1e-9) and "dtd_floor" not in a["cr_why"], kw
+    a = run(0.25, news=out, dfo_out=True, dfo_src="Last Game (Oct 8)")  # a Last Game copy is not a fresh named source
+    assert a["cr_dress_next"] >= 0.25

@@ -112,6 +112,12 @@ DTD_PLAYED_LAST_LOGIT, DTD_PLAYED_LAST_MIN = -0.75, 0.5
 # Brier .2741 -> .2479, both halves better; the last run before noon was right already (15 of 15.5) and got worse
 # with the shade, .2360 -> .2619, so mornings are left alone)
 DTD_DAY_BEFORE_HOUR = 12
+# day-to-day skater shown under this for his next game: at least this, after every other rule, unless a named source's fresh
+# Daily Faceoff lines leave him out (handoffs 985/986, findings 5715-5717; build re-measure on main's published pages Oct 10-
+# Dec 16 with cr_why joined, last page per slot: 359 rows shown 42.2, 87 dressed, Brier 72.9 -> 65.9, better at every slot
+# and in both halves; left out of fresh named lines 37 rows shown 3.3, 3 dressed, worse floored, so exempt; DFO "out" news
+# 19 rows shown .6, 8 dressed, kept in; .2 66.6, .3 67.1)
+DTD_NEXT_FLOOR = 0.25
 IR_OUT_OF_REPORTER_LINES_TOMORROW = 0.6  # 949: IR, team idle today, out of a reporter's lines for tomorrow (findings 4967: 13.69 shown, 5 dressed)
 REG_OUT_OF_REPORTER_LINES_TOMORROW = 0.5  # 951: healthy, played last game, team idle today, out of a reporter's lines for tomorrow (findings 4969)
 IN_REPORTER_LINES_TOMORROW_FLOOR = 0.9  # 953: healthy, team idle today, in a reporter's lines for tomorrow (findings 4973: 35 rows under .9, 28.15 shown, 33 dressed)
@@ -5527,6 +5533,14 @@ def add_ratings(players, espn_season, today, monday, starters=(), odds=None, inj
         nxt = round(1 / (1 + math.exp(-(logit(q) + DTD_PLAYED_LAST_LOGIT))), 3)
         lift_next(p, q, nxt)
         w["dtd_played_last"] = round(q - nxt, 2)
+    for p in players:  # handoffs 985/986: day-to-day floor for his next game, last of all
+        w, q = p.get("cr_why"), p.get("cr_dress_next")
+        if p["pos"] == "G" or p.get("injury") != "DAY_TO_DAY" or q is None or q <= 0.001 or q >= DTD_NEXT_FLOOR \
+                or w is None or game_started(p) \
+                or (p.get("dfo_out") is True and p.get("dfo_src") and not p["dfo_src"].startswith("Last Game")):
+            continue
+        lift_next(p, q, DTD_NEXT_FLOOR)
+        w["dtd_floor"] = round(DTD_NEXT_FLOOR - q, 2)
 
     # no NHL match (on no current NHL roster, no NHL game this season), no ESPN games this season or last and no projection:
     # retired and minor-league names ESPN still lists with a team (Gorges, Suter, Fleury) aren't rated on its games (handoff 453)
