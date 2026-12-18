@@ -7,6 +7,7 @@ Goalies: expected starts (logistic start model on recent start share and back-to
 Model weights live in model/rating_model.json (fit by model/train.py on 2021-26 data). Inputs come from the
 NHL stats API and MoneyPuck. Research and validation: the project's research/claude-rating folder.
 """
+import gzip
 import json
 import math
 import os
@@ -1310,6 +1311,22 @@ NHL_CACHE = os.environ.get("NHL_CACHE")
 CACHE_SETTLED_DAYS = 3  # a week whose last day is at least this many days before today is cached
 
 
+STATS_FALLBACKS = []  # stats reports this run read from the last saved copy because the API failed (handoff 984)
+# answers built from the research cache during the Dec 17 2026 outage, for queries with no last saved copy yet (handoff 984)
+STATS_SEED = ROOT / "model" / "stats_seed"
+
+
+def stats_saved(name, last=None):
+    """A saved answer to one stats query (a list of rows): the run's last saved copy, else the committed seed; None if neither."""
+    for read in ((lambda: last.read_text()) if last is not None else None,
+                 lambda: gzip.decompress((STATS_SEED / f"{name}.json.gz").read_bytes()).decode()):
+        try:
+            data = json.loads(read()) if read else None
+        except (OSError, ValueError, EOFError):
+            data = None
+        if isinstance(data, list):
+            return data
+    return None
 STATS_PAGE = 100  # the stats API returns at most 100 rows a call since Nov 19 2026, whatever the limit asked
 
 
@@ -1344,8 +1361,24 @@ def stats_report(s, report, season, start=None, end=None, teams=False):
             return json.loads(path.read_text())
         except (OSError, ValueError):
             pass
-    data = stats_rows(s, report, isAggregate="false" if start or teams else "true", isGame="true" if start else "false",
-                      cayenneExp=exp)
+    name = f"{report.replace('/', '-')}_{season}_{start or ('teams' if teams else 'season')}"
+    last = Path(NHL_CACHE) / "last" / f"{name}.json" if NHL_CACHE else None  # the newest answer, for when the API is down (handoff 984)
+    try:
+        data = stats_rows(s, report, isAggregate="false" if start or teams else "true", isGame="true" if start else "false",
+                          cayenneExp=exp)
+    except (requests.RequestException, KeyError, ValueError) as e:
+        data = stats_saved(name, last)
+        if data is None:
+            raise
+        STATS_FALLBACKS.append(report)
+        print(f"NHL stats {report} {season} {start or ''} unavailable ({e!r}); using the last saved copy", file=sys.stderr)
+        return data
+    if last is not None:
+        try:
+            last.parent.mkdir(parents=True, exist_ok=True)
+            last.write_text(json.dumps(data))
+        except OSError as e:
+            print(f"NHL cache write failed: {e}", file=sys.stderr)
     if path is not None:
         try:
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -1577,8 +1610,11 @@ def relief_points(s, season):
         rows = stats_rows(s, "goalie/summary", isAggregate="false", isGame="true",
                           cayenneExp=f"seasonId={season} and gameTypeId=2 and gamesStarted=0")
     except (requests.RequestException, KeyError, ValueError) as e:
-        print(f"Relief appearances {season} unavailable: {e!r}", file=sys.stderr)
-        return {}
+        rows = stats_saved(f"goalie-summary_{season}_relief")
+        if rows is None:
+            print(f"Relief appearances {season} unavailable: {e!r}", file=sys.stderr)
+            return {}
+        STATS_FALLBACKS.append("goalie/summary relief")
     out = {}
     for r in rows:
         out[r["playerId"]] = out.get(r["playerId"], 0.0) + goalie_fp(r)

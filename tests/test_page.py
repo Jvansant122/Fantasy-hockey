@@ -12,9 +12,11 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from conftest import ROOT, reopen_tonight
+from conftest import ROOT, reopen_tonight, site_data_text
 
 sync_api = pytest.importorskip("playwright.sync_api")
+LIVE_TEXT = (ROOT / "data" / "players.json").read_text()
+LIVE_RATED = bool(json.loads(LIVE_TEXT).get("rated"))  # else the page tests run on the last rated copy (conftest.site_data_text)
 LOCAL_CHROMIUM = "/opt/pw-browsers/chromium"  # Claude cloud containers ship this; CI downloads its own
 
 
@@ -39,7 +41,7 @@ def browser():
 
 @pytest.fixture(scope="module")
 def data():
-    return json.loads((ROOT / "data" / "players.json").read_text())
+    return json.loads(site_data_text())
 
 
 def open_page(browser, url, data=None, phone=False, clock=None, all_rows=True):
@@ -58,6 +60,8 @@ def open_page(browser, url, data=None, phone=False, clock=None, all_rows=True):
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" and not m.text.startswith("Failed to load resource") else None)
     page.on("response", lambda r: errors.append(f"{r.status} {r.url}") if r.status >= 400 and not r.url.endswith("favicon.ico") else None)
+    if data is None and not LIVE_RATED:
+        data = json.loads(site_data_text())
     if data is not None:
         page.route("**/data/players.json", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(data)))
     page.goto(url)
@@ -2447,3 +2451,19 @@ def test_day_to_day_goalie_counts_toward_the_goalie_spots(browser, server, data)
         assert want in page.locator("#upgrades").inner_text(), (extra, want)
         assert not errors, errors
         ctx.close()
+
+
+def test_todays_data_loads_even_unrated(browser, server):
+    """The real data/players.json as main published it, rated or not (an NHL stats outage publishes it unrated):
+    the page loads it with no JS error and lists free agents."""
+    ctx, page, errors = open_page(browser, server, data=json.loads(LIVE_TEXT))
+    assert rows(page) > 0
+    assert not errors, errors
+    ctx.close()
+
+
+def test_site_data_falls_back_to_the_rated_copy_only_when_unrated():
+    rated = json.dumps({"rated": True, "players": []})
+    assert site_data_text(rated) == rated
+    fallback = json.loads(site_data_text(json.dumps({"rated": False, "players": []})))
+    assert fallback["rated"] and len(fallback["players"]) > 500
