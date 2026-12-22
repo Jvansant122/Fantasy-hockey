@@ -620,6 +620,10 @@ def test_activated_ir_player_takes_the_open_roster_spot(browser, server, data): 
     for t in d["teams"]:
         if sum(not p["ir"] for p in _mine(d, t)) + 1 != d["roster_max"] or not any(p["ir"] for p in _mine(d, t)):
             continue
+        # an OUT player moved into the other IR slot frees a spot of his own, so an add with no drop is right there
+        if sum(p["ir"] for p in _mine(d, t)) < (d.get("ir_slots") or 0) and any(
+                not p["ir"] and p.get("injury") in ("OUT", "INJURY_RESERVE") for p in _mine(d, t)):
+            continue
         page.select_option("#team", str(t["id"]))
         checked += 1
         best = _card(page, "Best").split("\n")[1:]

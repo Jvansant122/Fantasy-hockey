@@ -6,6 +6,7 @@ TEAM_ID (optional; otherwise the team owned by SWID).
 Fantasy points come from ESPN's `appliedTotal`, which ESPN computes with the league's own
 scoring settings, so no stat-ID mapping is needed here.
 """
+import gzip
 import json
 import os
 import sys
@@ -350,7 +351,57 @@ def last_week_record(s, previous, week_start):
     return old if isinstance(old, dict) and old.get("week") == prev_monday else None
 
 
-def predicted_winners(winners, s, league_url, period, players, team_names, today_sp, matchup_sps, run_utc, week_start=None):
+LOSS_KEEP_DAYS = 14  # nights of lineup loss kept in players.json (the odds read the last LINEUP_LOSS_NIGHTS)
+
+
+def night_log(day, log_dir=None):
+    """The last day-of log for ET date `day` (ISO) that holds ESPN's rosters. A player's lineup slot locks when his game
+    starts, so the day's last run sees the slots that counted for every game already under way and the latest choice for
+    the rest. The run before first puck overstates the loss on afternoon-game days (Dec 7: 28.3 vs 6.1), since managers
+    set the evening lineup after it."""
+    for path in sorted(Path(log_dir or leads.LOG_DIR).glob(f"{day}-*.json.gz"), reverse=True):
+        try:
+            with gzip.open(path, "rt") as f:
+                rec = json.load(f)
+            if (rec.get("league") or {}).get("rosters"):
+                return rec
+        except (OSError, ValueError, TypeError):
+            continue
+    return None
+
+
+def lineup_loss_days(s, previous, today_et, log_dir=None):
+    """{ET date: {fantasy team id: points left on the bench}} for the last LOSS_KEEP_DAYS nights (handoff 988). Nights
+    already in the published copy are kept; the others among the last LINEUP_LOSS_NIGHTS are worked out once all their
+    games are final: the night's last log gives the lineups (night_log), api-web's box scores the points. A night with no
+    regular-season games, or no log, is stored empty and doesn't count."""
+    keep = (today_et - timedelta(days=LOSS_KEEP_DAYS)).isoformat()
+    days = {d: v for d, v in (previous or {}).items() if isinstance(v, dict) and keep <= d < today_et.isoformat()}
+    for k in range(1, winners_model.LINEUP_LOSS_NIGHTS + 1):
+        d = (today_et - timedelta(days=k)).isoformat()
+        if d in days:
+            continue
+        try:
+            games = [g for g in rating.nhl_get(s, f"{rating.NHL_WEB}/score/{d}").json().get("games") or []
+                     if g.get("gameType") == 2 and g.get("gameScheduleState", "OK") not in ("PPD", "CNCL")]
+            if any(g.get("gameState") not in winners_model.FINAL_STATES for g in games):
+                continue
+            rec = night_log(d, log_dir) if games else None
+            if not rec:
+                days[d] = {}
+                continue
+            fp = {}
+            for box, pbp in rating.pmap(lambda g: (rating.nhl_get(s, f"{rating.NHL_WEB}/gamecenter/{g['id']}/boxscore").json(),
+                                                   rating.nhl_get(s, f"{rating.NHL_WEB}/gamecenter/{g['id']}/play-by-play").json()), games):
+                fp.update(winners_model.game_points(box, pbp))
+            days[d] = winners_model.night_lineup_loss(rec["league"]["rosters"], rec.get("players") or [], fp)
+        except Exception as e:  # noqa: BLE001 - a night we can't read is retried next run
+            print(f"Lineup loss for {d} unavailable: {e!r}", file=sys.stderr)
+    return dict(sorted(days.items()))
+
+
+def predicted_winners(winners, s, league_url, period, players, team_names, today_sp, matchup_sps, run_utc, week_start=None,
+                      today_et=None):
     """The Predicted winners tab: this week's NHL games (the rating's, each pick frozen at puck drop) and the league's
     fantasy matchups. Either part can fail alone and publishes empty."""
     previous = previous_winners()
@@ -361,19 +412,27 @@ def predicted_winners(winners, s, league_url, period, players, team_names, today
             record_last = last_week_record(s, previous, week_start)
         except Exception as e:  # noqa: BLE001 - never let the tab block the update
             print(f"Last week's record failed: {e!r}", file=sys.stderr)
+    loss_days, loss = {}, {}
+    if today_et:
+        try:
+            loss_days = lineup_loss_days(s, previous_winners(key="lineup_loss"), today_et)
+            loss, n = winners_model.trailing_loss(loss_days, today_et.isoformat())
+            print(f"Lineup loss per night over {n} nights:", {k: round(v, 2) for k, v in sorted(loss.items(), key=lambda x: int(x[0]))})
+        except Exception as e:  # noqa: BLE001 - odds without the lineup-loss term
+            print(f"Lineup loss failed: {e!r}", file=sys.stderr)
     matchups = []
     try:  # points so far this matchup, from ESPN's scoreboard view
         sched = get(s, league_url, ["mMatchupScore", "mScoreboard"], scoringPeriodId=today_sp).get("schedule") or []
         now = [m for m in sched if m.get("matchupPeriodId") == period]
         if now:
             print("ESPN matchup score keys:", sorted(now[0].get("home", {}).keys()))
-        matchups = winners_model.fantasy_matchups(sched, period, players, team_names, today_sp, matchup_sps, run_utc)
+        matchups = winners_model.fantasy_matchups(sched, period, players, team_names, today_sp, matchup_sps, run_utc, loss)
     except Exception as e:  # noqa: BLE001 - never let the tab block the update
         print(f"Fantasy matchups failed, publishing without them: {e!r}", file=sys.stderr)
     print(f"Predicted winners: {len(games)} NHL games ({sum(g.get('p_home') is not None for g in games)} with a pick), "
           f"{len(matchups)} fantasy matchups")
     return {"games": games, "record": winners_model.record(games), "matchups": matchups,
-            **({"record_last": record_last} if record_last else {})}
+            **({"record_last": record_last} if record_last else {}), **({"lineup_loss": loss_days} if loss_days else {})}
 
 
 def sp1_date(night_dates):
@@ -839,7 +898,7 @@ def main():
           f"{sum(v is not None for v in moves_used.values())} teams")
 
     predicted = predicted_winners(winners, s, league_url, period, players, team_names, today_sp, matchup_sps, run_utc,
-                                  (today_et - timedelta(days=today_et.weekday())).isoformat())
+                                  (today_et - timedelta(days=today_et.weekday())).isoformat(), today_et)
 
     out = {
         "updated": datetime.now(ET).strftime("%a %b %-d, %-I:%M %p ET"),

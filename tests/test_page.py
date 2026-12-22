@@ -1765,9 +1765,32 @@ def test_player_dropped_after_first_puck_frees_his_spot(browser, server, data):
         assert (gone["id"] in give) == (not pending)
 
 
+def _no_break(data):
+    """The data with every night of its week playing: a night with no NHL games (the Christmas break, Dec 23-25 2026)
+    borrows the nearest earlier night's games, players and goalie starts, so fixtures that assume a game every night
+    still hold whatever week the committed data is from."""
+    d = json.loads(json.dumps(data))
+    week = d["nights"][-7:]
+    for i, n in enumerate(week):
+        if n.get("games"):
+            continue
+        src = next((m for m in reversed(week[:i]) if m.get("games")), None) or next((m for m in week[i + 1:] if m.get("games")), None)
+        if src is None:
+            return d
+        n["games"] = src["games"]
+        for p in d["players"]:
+            pn = p.get("nights") or []
+            if src["sp"] in pn and n["sp"] not in pn:
+                p["nights"] = sorted(pn + [n["sp"]])
+                g = p.get("cr_g_nights")
+                if isinstance(g, dict) and str(src["sp"]) in g:
+                    g[str(n["sp"])] = g[str(src["sp"])]
+    return d
+
+
 def _weekday(data, day, puck_hour=19):
     """The data as a 10 AM ET run on day `day` (0 = Mon Oct 5) of the Oct 5-11, 2026 matchup, first puck at puck_hour ET."""
-    d = json.loads(json.dumps(data))
+    d = _no_break(data)
     d["nights"] = d["nights"][:7]
     for i, n in enumerate(d["nights"]):
         n.update(date=f"{['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][i]} {5 + i}", past=i < day)

@@ -164,8 +164,9 @@ def test_nights_without_nhl_games_hold_no_move(browser, server, data):  # noqa: 
     if not data.get("rated"):
         pytest.skip("needs rated data")
     counts = []
+    from test_page import _no_break
     for empty in (False, True):
-        d, _ = _thursday(data)
+        d, _ = _thursday(_no_break(data))
         if empty:
             for n in d["nights"][-3:-1]:
                 n["games"] = 0
