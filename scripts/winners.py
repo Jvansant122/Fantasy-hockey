@@ -26,6 +26,16 @@ GAME_MINUTES = 150  # puck drop to final, for the rest of a game in progress (ha
 MATCHUP_SD_SCALE = 1.04  # league matchup margins run ~8% wider than the summed player spreads (handoff 505)
 FANTASY_SLOTS = {"F": 9, "D": 5, "UTL": 1, "G": 2}
 FINAL_STATES = ("OFF", "FINAL")
+# Lineup loss (handoff 988, findings 5819-5822): points a fantasy team's managers left on the bench while an active slot at
+# the player's position held someone who didn't play (or sat empty). Teams that do it do it week after week, so each
+# side's rest of the matchup gives up LINEUP_LOSS_K x its loss over the previous LINEUP_LOSS_NIGHTS nights, per night
+# still to come. Monday 6 AM odds Nov 16-Dec 14 (30 matchups): Brier .2096 -> .1922, better in 4 of 5 weeks (the full
+# term .1806 but worse in 2 of 5). The spread (sd) is unchanged.
+LINEUP_LOSS_K = 0.5
+LINEUP_LOSS_NIGHTS = 7
+LOSS_SLOTS = {3: 9, 4: 5, 5: 2, 6: 1}  # ESPN lineup slot ids: F, D, G, UTIL (bench 7, IR 8)
+LOSS_FITS = {"F": (3, 6), "D": (4, 6), "G": (5,)}
+SCORE = {"goals": 2, "assists": 1, "sog": 0.1, "hits": 0.1, "blockedShots": 0.5}
 
 
 def _group(pos):
@@ -262,18 +272,104 @@ def team_projection(roster, today_sp, sps, now_iso):
     return mean, var
 
 
+def game_points(box, pbp):
+    """{NHL player id: league fantasy points} for everyone who played one finished game, from api-web's box score and
+    play-by-play (PPP / SHP from each goal's situationCode, a pulled goalie's extra skater taken off). Goalies count only
+    when they played; a relief appearance scores 0 in this league (handoff 486)."""
+    home = box["homeTeam"]["id"]
+    special = {}
+    for e in pbp.get("plays") or []:
+        code = str(e.get("situationCode") or "")
+        if e.get("typeDescKey") != "goal" or not code.isdigit() or len(code) != 4:
+            continue
+        if (e.get("periodDescriptor") or {}).get("periodType") == "SO":
+            continue
+        d = e.get("details") or {}
+        ag, ask, hsk, hg = (int(c) for c in code)
+        h, a = hsk - (hg == 0), ask - (ag == 0)
+        own, opp = (h, a) if d.get("eventOwnerTeamId") == home else (a, h)
+        if own != opp:
+            for k in ("scoringPlayerId", "assist1PlayerId", "assist2PlayerId"):
+                if d.get(k):
+                    special[d[k]] = special.get(d[k], 0) + 0.5
+    fp = {}
+    stats = box.get("playerByGameStats") or {}
+    for side in ("homeTeam", "awayTeam"):
+        t = stats.get(side) or {}
+        for q in (t.get("forwards") or []) + (t.get("defense") or []):
+            fp[q["playerId"]] = sum(w * (q.get(k) or 0) for k, w in SCORE.items()) + special.get(q["playerId"], 0)
+        played = [q for q in t.get("goalies") or [] if (q.get("toi") or "00:00") != "00:00"]
+        for q in played:
+            if not q.get("starter"):
+                fp[q["playerId"]] = 0.0
+                continue
+            dec, ga = q.get("decision"), q.get("goalsAgainst") or 0
+            so = 3 if dec == "W" and ga == 0 and len(played) == 1 else 0
+            fp[q["playerId"]] = {"W": 2, "L": -1, "O": 1}.get(dec, 0) - ga + 0.2 * (q.get("saves") or 0) + so
+    return fp
+
+
+def night_lineup_loss(rosters, players, fp):
+    """{fantasy team id: points lost one night}: benched players who played, highest first, each into an active slot at
+    his position (F, D, or UTIL for a skater; G) whose player didn't play or that sat empty. rosters is ESPN's
+    {team id: [{playerId, lineupSlotId}]} from the night's last run before first puck; players are that run's rows (id,
+    nhl_id, pos); fp from game_points. An active player the run couldn't match to the NHL holds his slot."""
+    nhl = {p.get("id"): p.get("nhl_id") for p in players if isinstance(p, dict)}
+    pos = {p.get("id"): p.get("pos") for p in players if isinstance(p, dict)}
+    out = {}
+    for tid, roster in (rosters or {}).items():
+        idle = dict(LOSS_SLOTS)
+        bench = []
+        for r in roster:
+            slot, n = r.get("lineupSlotId"), nhl.get(r.get("playerId"))
+            grp = pos.get(r.get("playerId"))
+            grp = grp if grp in ("D", "G") else "F"
+            if slot in idle:
+                if n is None or n in fp:
+                    idle[slot] -= 1
+            elif slot == 7 and n is not None and fp.get(n, 0) > 0:
+                bench.append((fp[n], grp))
+        lost = 0.0
+        for v, grp in sorted(bench, key=lambda x: -x[0]):
+            for slot in LOSS_FITS[grp]:
+                if idle[slot] > 0:
+                    idle[slot] -= 1
+                    lost += v
+                    break
+        out[str(tid)] = round(lost, 1)
+    return out
+
+
+def trailing_loss(days, today, nights=LINEUP_LOSS_NIGHTS):
+    """({fantasy team id (str): points lost per night}, nights counted) over the `nights` dates before `today` (ISO) from
+    {date: {team: pts}}. A date stored with no teams had no NHL games (the Christmas break) and doesn't count as a night."""
+    first = (date.fromisoformat(today) - timedelta(days=nights)).isoformat()
+    tot, n = {}, 0
+    for d, loss in (days or {}).items():
+        if first <= d < today and loss:
+            n += 1
+            for tid, v in loss.items():
+                tot[str(tid)] = tot.get(str(tid), 0.0) + v
+    return {k: v / n for k, v in tot.items()}, n
+
+
 def _phi(x):
     return 0.5 * (1 + math.erf(x / math.sqrt(2)))
 
 
-def fantasy_matchups(schedule, period, players, team_names, today_sp, sps, now_iso):
+def fantasy_matchups(schedule, period, players, team_names, today_sp, sps, now_iso, lineup_loss=None):
     """This matchup's games in the league: points so far from ESPN, the rest projected from the Week ratings, and each
-    side's win chance assuming the night-to-night spreads above are independent (findings 451)."""
+    side's win chance assuming the night-to-night spreads above are independent (findings 451). lineup_loss is each team's
+    points left on the bench per night over the previous week ({team id: pts}, trailing_loss, handoff 988): the rest gives
+    up LINEUP_LOSS_K of it for each night with NHL games still open (tonight only before the first puck)."""
     by_team = {}
     for p in players:
         if p.get("team_id") is not None:
             by_team.setdefault(p["team_id"], []).append(p)
     rest = [sp for sp in sps if sp >= today_sp]
+    first_puck = any(p.get("today_start") and p["today_start"] <= now_iso for p in players)
+    game_nights = {sp for p in players for sp in p.get("nights") or []}
+    open_nights = sum(1 for sp in rest if sp in game_nights and (sp > today_sp or not first_puck))
     out = []
     for m in schedule or []:
         if m.get("matchupPeriodId") != period or not m.get("home") or not m.get("away"):
@@ -287,8 +383,10 @@ def fantasy_matchups(schedule, period, players, team_names, today_sp, sps, now_i
                 by_sp = s.get("pointsByScoringPeriod") or {}
                 now = sum(by_sp.values()) if by_sp else s.get("totalPoints") or 0.0
             mean, var = team_projection(by_team.get(tid, []), today_sp, rest, now_iso)
+            adj = LINEUP_LOSS_K * (lineup_loss or {}).get(str(tid), 0.0) * open_nights
+            mean = max(0.0, mean - adj)
             sides.append({"id": tid, "name": team_names.get(tid), "now": round(now, 1), "rest": round(mean, 1),
-                          "total": round(now + mean, 1), "var": var})
+                          "total": round(now + mean, 1), "var": var, "bench_loss": round(adj, 1)})
         h, a = sides
         sd = MATCHUP_SD_SCALE * math.sqrt(h["var"] + a["var"])
         diff = h["total"] - a["total"]

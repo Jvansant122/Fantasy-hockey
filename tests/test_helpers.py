@@ -669,3 +669,44 @@ def test_stats_rows_reads_every_page_in_a_fixed_order():
     calls.clear()
     assert rating.stats_rows(S(), "skater/bios", isAggregate="true", isGame="false", cayenneExp="x") == data
     assert [k["property"] for k in _json.loads(calls[0]["sort"])] == ["playerId"]
+
+
+def test_lineup_loss_nights_come_from_each_nights_last_log_and_finished_games(monkeypatch, tmp_path):
+    """handoff 988: each finished night's lineup loss is worked out once from that night's last log and api-web's box
+    scores; nights already published are kept, an unfinished night waits, a night with no games is stored empty."""
+    import gzip, json
+    import winners
+
+    def log(name, slot):
+        rec = {"run_at": "x", "league": {"rosters": {"1": [{"playerId": 1, "lineupSlotId": slot}]}},
+               "players": [{"id": 1, "nhl_id": 501, "pos": "C"}]}
+        with gzip.open(tmp_path / f"{name}.json.gz", "wt") as f:
+            json.dump(rec, f)
+    log("2026-12-20-0611", 3)  # morning: active
+    log("2026-12-20-1711", 7)  # evening: benched with an empty F slot
+    log("2026-12-21-1711", 7)
+    games = {"2026-12-20": [{"id": 9, "gameType": 2, "gameState": "OFF"}], "2026-12-21": [{"id": 8, "gameType": 2, "gameState": "LIVE"}],
+             "2026-12-19": [{"id": 7, "gameType": 2, "gameScheduleState": "PPD", "gameState": "FUT"}]}
+    box = {"homeTeam": {"id": 1}, "awayTeam": {"id": 2}, "playerByGameStats": {"homeTeam": {"forwards": [
+        {"playerId": 501, "goals": 1, "assists": 0, "sog": 2, "hits": 0, "blockedShots": 0}]}, "awayTeam": {}}}
+    calls = []
+
+    class R:
+        def __init__(self, j): self.j = j
+        def json(self): return self.j
+
+    def get(s, url, **kw):
+        calls.append(url)
+        if "/score/" in url:
+            return R({"games": games.get(url.rsplit("/", 1)[1], [])})
+        return R(box if url.endswith("boxscore") else {"plays": []})
+    monkeypatch.setattr(rating, "nhl_get", get)
+    prev = {"2026-12-16": {"1": 4.0}, "2026-12-01": {"1": 9.0}}
+    days = fetch.lineup_loss_days(None, prev, date(2026, 12, 22), tmp_path)
+    assert days["2026-12-20"] == {"1": 2.2}  # benched on the last log while his F slot sat empty
+    assert "2026-12-21" not in days  # a game still live: retried next run
+    assert days["2026-12-19"] == {} and days["2026-12-18"] == {}  # postponed only / no games: not a night
+    assert days["2026-12-16"] == {"1": 4.0} and "2026-12-01" not in days  # kept, and older than LOSS_KEEP_DAYS dropped
+    assert not any("score/2026-12-16" in u for u in calls)
+    loss, n = winners.trailing_loss(days, "2026-12-22")
+    assert n == 2 and loss == {"1": 3.1}

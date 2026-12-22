@@ -219,3 +219,85 @@ def test_last_week_record_survives_the_monday_reset(monkeypatch, tmp_path):
     (tmp_path / "players.json").write_text(json.dumps({"winners": {"games": [game(day="2026-10-12")], "record_last": first}}))
     assert fetch.last_week_record(None, fetch.previous_winners(), "2026-10-12") == first
     assert fetch.last_week_record(None, fetch.previous_winners(), "2026-10-19") is None  # a week later it's gone
+
+
+# --- lineup loss (handoff 988) ---
+
+def _box(home_sk, away_sk, home_g, away_g):
+    return {"homeTeam": {"id": 1}, "awayTeam": {"id": 2},
+            "playerByGameStats": {"homeTeam": {"forwards": home_sk, "defense": [], "goalies": home_g},
+                                  "awayTeam": {"forwards": away_sk, "defense": [], "goalies": away_g}}}
+
+
+def _sk(pid, g=0, a=0, sog=0, hits=0, blk=0):
+    return {"playerId": pid, "goals": g, "assists": a, "sog": sog, "hits": hits, "blockedShots": blk}
+
+
+def test_game_points_score_the_league_way():
+    box = _box([_sk(10, g=1, sog=3), _sk(11, a=1, blk=2)], [_sk(20, g=1, hits=1)],
+               [{"playerId": 90, "toi": "60:00", "starter": True, "decision": "W", "goalsAgainst": 1, "saves": 30}],
+               [{"playerId": 91, "toi": "40:00", "starter": True, "decision": "L", "goalsAgainst": 2, "saves": 20},
+                {"playerId": 92, "toi": "20:00", "starter": False, "goalsAgainst": 0, "saves": 10},
+                {"playerId": 93, "toi": "00:00", "starter": False}])
+    pbp = {"plays": [
+        # home 5-on-4 goal by 10, assisted by 11: both get a PPP
+        {"typeDescKey": "goal", "situationCode": "1451", "details": {"eventOwnerTeamId": 1, "scoringPlayerId": 10, "assist1PlayerId": 11}},
+        # away empty-net goal with the home goalie pulled (6 skaters v 5): even strength for 20
+        {"typeDescKey": "goal", "situationCode": "1560", "details": {"eventOwnerTeamId": 2, "scoringPlayerId": 20}},
+        {"typeDescKey": "goal", "situationCode": "1551", "periodDescriptor": {"periodType": "SO"},
+         "details": {"eventOwnerTeamId": 2, "scoringPlayerId": 20}}]}
+    fp = winners.game_points(box, pbp)
+    assert abs(fp[10] - (2 + 0.3 + 0.5)) < 1e-9
+    assert abs(fp[11] - (1 + 1.0 + 0.5)) < 1e-9
+    assert abs(fp[20] - 2.1) < 1e-9
+    assert abs(fp[90] - (2 - 1 + 6)) < 1e-9  # win, 1 GA, 30 saves; no shutout
+    assert abs(fp[91] - (-1 - 2 + 4)) < 1e-9
+    assert fp[92] == 0.0  # relief appearances score 0 in this league
+    assert 93 not in fp  # dressed backup who never played
+
+
+def _row(pid, slot):
+    return {"playerId": pid, "lineupSlotId": slot}
+
+
+def test_lineup_loss_counts_benched_points_only_where_a_slot_sat_idle():
+    players = [{"id": i, "nhl_id": 1000 + i, "pos": p} for i, p in
+               [(1, "C"), (2, "LW"), (3, "D"), (4, "D"), (5, "G"), (6, "G"), (7, "RW"), (8, "D"), (9, "G"), (10, "C")]]
+    fp = {1001: 1.0, 1003: 0.5, 1004: 0.5, 1007: 3.0, 1008: 2.0, 1009: 4.0, 1010: 1.5, 1005: 2.0}
+    full = [_row(1, 3)] + [_row(100 + k, 3) for k in range(8)] + [_row(3, 4), _row(4, 4)] + [_row(110 + k, 4) for k in range(3)]
+    # team 1: F slot held by 2 who didn't play, G slot by 6 who didn't play, UTIL empty; bench 7 (F 3.0), 8 (D 2.0),
+    # 9 (G 4.0), 10 (F 1.5). The unmatched 100-114 hold their slots.
+    t1 = [r for r in full if r["playerId"] != 100] + [_row(2, 3), _row(5, 5), _row(6, 5), _row(7, 7), _row(8, 7), _row(9, 7), _row(10, 7)]
+    # team 2: everyone active played, bench 7 scored: nothing to lose
+    t2 = [_row(1, 3), _row(7, 7)] + [_row(200 + k, 3) for k in range(8)] + [_row(201 + k, 6) for k in range(1)]
+    loss = winners.night_lineup_loss({"1": t1, "2": t2}, players, fp)
+    # 9 -> idle G (4.0), 7 -> idle F (3.0), 8 -> empty UTIL (2.0), 10 finds no idle F or UTIL
+    assert loss["1"] == 9.0
+    assert loss["2"] == 0.0
+
+
+def test_trailing_loss_averages_the_week_before_over_nights_with_games():
+    days = {"2026-12-13": {"1": 50.0}, "2026-12-14": {"1": 6.0, "2": 1.0}, "2026-12-15": {}, "2026-12-20": {"1": 3.0},
+            "2026-12-21": {"1": 99.0}}
+    loss, n = winners.trailing_loss(days, "2026-12-21")
+    assert n == 2 and loss == {"1": 4.5, "2": 0.5}
+
+
+def test_matchup_rest_gives_up_half_the_lineup_loss_per_open_night(monkeypatch):
+    a = [fa(i, "C", 2.0, [16, 17, 19]) for i in range(10)]
+    b = [fa(100 + i, "C", 2.0, [16, 17, 19], team_id=2) for i in range(10)]
+    sched = [{"matchupPeriodId": 3, "home": {"teamId": 1, "totalPointsLive": 10.0}, "away": {"teamId": 2, "totalPointsLive": 10.0}}]
+    run = lambda now, loss: winners.fantasy_matchups(sched, 3, a + b, {1: "Mess", 2: "Other"}, 16, list(range(14, 21)), now, loss)[0]
+    base = run("2026-10-14T20:00:00Z", None)
+    m = run("2026-10-14T20:00:00Z", {"1": 2.0})
+    # nights 16, 17, 19 have games (18 and 20 don't): 0.5 x 2.0 x 3
+    assert m["home"]["bench_loss"] == 3.0 and abs(m["home"]["rest"] - (base["home"]["rest"] - 3.0)) < 0.05
+    assert m["away"]["rest"] == base["away"]["rest"] and m["away"]["bench_loss"] == 0.0
+    assert m["sd"] == base["sd"] and m["p_home"] < 0.5 == base["p_home"]
+    # after tonight's first puck only nights 17 and 19 are still open
+    for p in a + b:
+        p["today_start"] = "2026-10-14T23:00:00Z"
+    late = run("2026-10-14T23:30:00Z", {"1": 2.0})
+    assert late["home"]["bench_loss"] == 2.0
+    monkeypatch.setattr(winners, "LINEUP_LOSS_K", 0.0)
+    assert run("2026-10-14T20:00:00Z", {"1": 2.0})["home"]["rest"] == base["home"]["rest"]
