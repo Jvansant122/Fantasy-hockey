@@ -1037,6 +1037,25 @@ function renderUpgrades() {
       cards.push(streamCard());
     }
   }
+  // Set tonight's lineup (handoff 989, findings 5837): before the first puck, a benched player who plays tonight at .5+
+  // (skaters next-game chance, goalies tonight's start chance) beside the lowest active player of his group who is under .2
+  // or has no game, best bench with worst active. On Nov 22-Dec 22 it caught every night team 12 lost points this way.
+  if (d.rated && tonight && !stale(d) && !puckPassed) {
+    const tn = tonight.sp;
+    const playChance = p => !(p.nights || []).includes(tn) ? 0 : p.pos === "G" ? (p.cr_g_nights?.[tn] ?? 0) : (p.cr_dress_next ?? 0);
+    // the whole roster outside IR: an OUT player left in a lineup slot is the usual idle one (Luukkonen, Dec 22)
+    const pool = roster.filter(p => !p.ir && !started(p));
+    const chanceTxt = p => isOut(p) ? "out" : !(p.nights || []).includes(tn) ? "no game tonight"
+      : `${Math.round(playChance(p) * 100)}% to ${p.pos === "G" ? "start" : "play"} tonight`;
+    const pairs = [];
+    for (const g of ["F", "D", "G"]) {
+      const sitting = pool.filter(p => p.bench === true && group(p) === g && playChance(p) >= 0.5).sort((a, b) => playChance(b) - playChance(a));
+      const idle = pool.filter(p => p.bench === false && group(p) === g && playChance(p) < 0.2).sort((a, b) => playChance(a) - playChance(b));
+      sitting.forEach((p, i) => { if (idle[i]) pairs.push([p, idle[i]]); });
+    }
+    if (pairs.length) cards.push(`<div class="upg nofold"><b>Set tonight's lineup</b> <span class="drop">· a benched player who plays ${esc(tonight.date)} while an active one at his position doesn't. Swap them on ESPN before puck drop; no move needed.</span>
+      ${pairs.map(([b, a]) => `<div>Start ${esc(b.name)} <span class="sub">${esc(b.team)} ${esc(posTxt(b))} · ${chanceTxt(b)}</span> over ${esc(a.name)} <span class="sub">${esc(a.team)} ${esc(posTxt(a))} · ${chanceTxt(a)}</span></div>`).join("")}</div>`);
+  }
   // Tonight on a crowded night (research findings 65): start by per-game rating, bench anyone Daily Faceoff leaves out
   if (d.rated && tonight && !stale(d)) {
     // a player whose game started is already in a slot (findings 211): count him first, offer only the rest for the bench

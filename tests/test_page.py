@@ -2490,3 +2490,58 @@ def test_site_data_falls_back_to_the_rated_copy_only_when_unrated():
     assert site_data_text(rated) == rated
     fallback = json.loads(site_data_text(json.dumps({"rated": False, "players": []})))
     assert fallback["rated"] and len(fallback["players"]) > 500
+
+
+def test_set_tonights_lineup_pairs_a_benched_starter_with_an_idle_active_player(browser, server, data):
+    """Handoff 989: before the first puck, a benched player who plays tonight at .5+ is named beside the lowest active
+    player of his group under .2 or with no game tonight; after the puck, or with no such pair, no card."""
+    if not data.get("rated"):
+        pytest.skip("needs rated data")
+    d = _weekday(data, 1)
+    tn = d["nights"][1]["sp"]
+    team = d["teams"][0]
+    fwd = [p for p in _mine(d, team) if group_of(p) == "F" and not p.get("ir")]
+    gs = [p for p in _mine(d, team) if p["pos"] == "G" and not p.get("ir")]
+    for p in _mine(d, team):  # start from a lineup with nothing to swap
+        p["bench"] = False
+    sit, idle, other = fwd[0], fwd[1], fwd[2]
+    sit.update(bench=True, nights=sorted(set(sit["nights"]) | {tn}), cr_dress_next=0.93, today_start=d["first_start"])
+    idle.update(nights=[n for n in idle["nights"] if n != tn], today_start=None)
+    other.update(nights=sorted(set(other["nights"]) | {tn}), cr_dress_next=0.1, today_start=d["first_start"])
+    if len(gs) >= 2:
+        gb, ga = gs[0], gs[1]
+        gb.update(bench=True, nights=sorted(set(gb["nights"]) | {tn}), cr_g_nights={**(gb.get("cr_g_nights") or {}), str(tn): 0.98},
+                  today_start=d["first_start"])
+        # an OUT goalie left in a G slot is the usual idle one (Luukkonen, Dec 22): the page's own roster lists skip him
+        ga.update(nights=sorted(set(ga["nights"]) | {tn}), cr_g_nights={**(ga.get("cr_g_nights") or {}), str(tn): 0.0},
+                  today_start=d["first_start"], injury="OUT")
+    for clock, shown in ((_et(10, 6, 10), True), (_et(10, 6, 20), False)):
+        ctx, page, errors = open_page(browser, server, data=d, clock=clock)
+        page.select_option("#team", str(team["id"]))
+        card = _card(page, "Set tonight's lineup")
+        if shown:
+            lines = card.split("\n")[1:]
+            # the benched forward goes over the lowest active forward: the one with no game, not the .1 one
+            assert any(l.startswith(f"Start {sit['name']}") and f"over {idle['name']}" in l and "93% to play tonight" in l
+                       and "no game tonight" in l for l in lines), card
+            assert not any(f"over {other['name']}" in l for l in lines), card
+            if len(gs) >= 2:
+                assert any(f"Start {gb['name']}" in l and "98% to start tonight" in l and f"over {ga['name']}" in l
+                           and l.endswith("out") for l in lines), card
+        else:
+            assert card == "", card
+        assert errors == []
+        ctx.close()
+    # a benched player under .5 tonight isn't named
+    sit["cr_dress_next"] = 0.45
+    for p in gs:
+        p["bench"] = False
+    ctx, page, errors = open_page(browser, server, data=d, clock=_et(10, 6, 10))
+    page.select_option("#team", str(team["id"]))
+    assert _card(page, "Set tonight's lineup") == ""
+    assert errors == []
+    ctx.close()
+
+
+def group_of(p):
+    return "G" if p["pos"] == "G" else "D" if p["pos"] == "D" else "F"
