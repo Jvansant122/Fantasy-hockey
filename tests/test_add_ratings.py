@@ -2633,6 +2633,7 @@ def test_even_tandem_halves_b2b_shift(monkeypatch):
     pair = ["2026-10-23", "2026-10-24"]
     def gap(hist):
         def one(on):
+            monkeypatch.setattr(rating, "B2B_PAIR_CAP", 9.0)  # the shifts alone, without handoff 990's pair cap
             if not on:
                 monkeypatch.setattr(rating, "B2B_AHEAD_NIGHT1", 0.0)
                 monkeypatch.setattr(rating, "B2B_AHEAD_NIGHT2_NEXT", 0.0)
@@ -5780,3 +5781,34 @@ def test_day_to_day_next_game_floor(monkeypatch, tmp_path):
         assert a["cr_dress_next"] == pytest.approx(b["cr_dress_next"], abs=1e-9) and "dtd_floor" not in a["cr_why"], kw
     a = run(0.25, news=out, dfo_out=True, dfo_src="Last Game (Oct 8)")  # a Last Game copy is not a fresh named source
     assert a["cr_dress_next"] >= 0.25
+
+
+def test_back_to_back_pair_cap_keeps_the_night1_favourite_off_most_of_night2(monkeypatch):
+    """Handoff 990: with both nights of a back-to-back ahead, the first night's favourite gets at most B2B_PAIR_CAP minus
+    his first-night chance on night 2; his partners take the cut, the team total stays; a Likely or Confirmed night 2,
+    or nights that aren't back to back, are left alone."""
+    model = rating.Model()
+    hist = [(f"2026-10-{d:02d}", 1 if i % 4 else 2) for i, d in enumerate(range(1, 21))]  # no. 1 starts 3 of 4
+
+    def run(dates, cap=None, **kw):
+        if cap is not None:
+            monkeypatch.setattr(rating, "B2B_PAIR_CAP", cap)
+        by = {}
+        rating.goalie_starts(model, "TOR", [1, 2], {"TOR": hist}, {1: 50, 2: 32}, dates, date(2026, 10, 22), by_date=by, **kw)
+        monkeypatch.undo()
+        return by
+    pair = ["2026-10-23", "2026-10-24"]
+    off, on = run(pair, cap=9.0), run(pair)
+    n1 = max(on, key=lambda g: on[g]["2026-10-23"])
+    lim = max(0.0, rating.B2B_PAIR_CAP - on[n1]["2026-10-23"])
+    assert on[n1]["2026-10-23"] == off[n1]["2026-10-23"]  # night 1 itself unchanged
+    assert off[n1]["2026-10-24"] > lim and abs(on[n1]["2026-10-24"] - lim) < 1e-9
+    other = 2 if n1 == 1 else 1
+    assert on[other]["2026-10-24"] > off[other]["2026-10-24"]
+    assert abs(sum(on[g]["2026-10-24"] for g in on) - sum(off[g]["2026-10-24"] for g in off)) < 1e-9
+    # Daily Faceoff's Likely (or Confirmed) pick for night 2 keeps the model's numbers
+    assert run(pair, likely_dfo={"2026-10-24": n1}) == run(pair, cap=9.0, likely_dfo={"2026-10-24": n1})
+    assert run(pair, confirmed={"2026-10-24": n1}) == run(pair, cap=9.0, confirmed={"2026-10-24": n1})
+    # a day off between the games: no pair
+    apart = ["2026-10-23", "2026-10-25"]
+    assert run(apart) == run(apart, cap=9.0)

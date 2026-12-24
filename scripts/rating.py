@@ -393,6 +393,12 @@ NIGHT2_CAP = 0.90
 # At 0.90 the night-1 starter never showed under 0.10 (live 6 AM: 2.36 starts for Friday's 24, 1 went again). 2023-26 replay
 # with B2B_NIGHT2_MONTH, non-pulled: Brier Oct-Nov -3.3%, Dec-Apr -0.8%, 5 of 6 season-bands better (0.97 close, 0.99 worse)
 NIGHT2_CAP_RESTED = 0.95
+# both nights of a back-to-back still ahead, before Daily Faceoff tags night 2 (Confirmed or Likely): the first night's
+# favourite's second-night chance at most B2B_PAIR_CAP minus his first-night chance, the cut shared by his partners by their
+# chances (handoff 990, findings 5858). Replay on main's 12:41 PM pages Oct 14-Dec 14: the favourite's night 2 was shown
+# 27.5 vs 16 started the same day, 34.3 vs 28 the day before, 37.5 vs 23 two days before; night-2 Brier sums -7.6%, -1.2%,
+# -4.5%, 5 of 6 halves better (1.0, 1.05 and 1.2 each worse at one lead). One goalie starts both nights 8.5-10.8% of the time.
+B2B_PAIR_CAP = 1.1
 # any game Daily Faceoff hasn't tagged him Confirmed or Likely for (no pick, a plain pick of him, a pick of his partner): his
 # start chance at most this, the cut to the team's other goalies in proportion (handoff 944, findings 4960: Nov 1-19 live
 # untagged .75+ calls 383.2 shown vs 354 started, tagged 168.6 vs 170; Brier sums improve at the day-ahead, 6 AM, 9 AM and
@@ -3586,6 +3592,7 @@ def goalie_starts(model, team, goalies, starts_by_team, prev_starts, game_dates,
     idle3 = three_goalie_idle(seq)
     plain = bool(seq) and not rotating and not pattern and not other_cut and not idle3
     prev_d = None
+    night1 = None  # (date, final chances) of the previous game still to play, for the back-to-back pair cap (handoff 990)
     sv_gap = {}
     if save_pcts:  # handoff 835: the season save% gap to the team's other starters, as SAVE_GAP_SEASON's
         sv, lg = save_pcts
@@ -3814,6 +3821,15 @@ def goalie_starts(model, team, goalies, starts_by_team, prev_starts, game_dates,
             if top != lk and q[top] > ucap:  # the cut to the others by their chances; the team's total kept
                 cut, rest = q[top] - ucap, sum(v for g, v in q.items() if g != top)
                 q = {g: ucap if g == top else v + cut * (v / rest if rest else 1 / (len(q) - 1)) for g, v in q.items()}
+        # both nights of a back-to-back still to play: the first night's favourite gets at most B2B_PAIR_CAP minus his
+        # first-night chance on the second night, the cut to his partners by their chances (handoff 990)
+        if night1 and (day - date.fromisoformat(night1[0])).days == 1 and night1[0] >= today.isoformat() \
+                and d not in confirmed and lk is None and len(q) > 1:
+            f1 = max(night1[1], key=night1[1].get)
+            lim = max(0.0, B2B_PAIR_CAP - night1[1][f1])
+            if f1 in q and q[f1] > lim:
+                cut, rest = q[f1] - lim, sum(v for g, v in q.items() if g != f1)
+                q = {g: lim if g == f1 else v + cut * (v / rest if rest else 1 / (len(q) - 1)) for g, v in q.items()}
         if d in confirmed:
             p = q = {gid: float(gid == confirmed[d]) for gid in cands}
             if confirmed[d] == shift_gid:  # confirmed back in net: his last result no longer says anything
@@ -3828,6 +3844,7 @@ def goalie_starts(model, team, goalies, starts_by_team, prev_starts, game_dates,
         likely = max(p, key=p.get)
         log.append((day, likely if p[likely] > 0.5 else None))
         prev_p = p
+        night1 = (d, dict(q))
     # a healthy goalie the Week expects to start keeps at least min(his share of this week's games, GOALIE_SEASON_FLOOR)
     # of the rest of the season, like the save% and age floors: a call-up with no starts and no prior (Nabokov COL, Dec 7,
     # starter out) got Week starts but a Season of 0 (rule G4)
