@@ -1,5 +1,5 @@
 {
- "updated": "Thu Dec 24, 3:07 AM ET",
+ "updated": "Thu Dec 24, 3:12 AM ET",
  "updated_date": "2026-12-24",
  "first_start": null,
  "stats_missing": 0,
@@ -12,7 +12,7 @@
    "89": 0.07
   }
  },
- "updated_utc": "2026-12-24T08:06:11Z",
+ "updated_utc": "2026-12-24T08:11:53Z",
  "team": "New York Mess",
  "matchup_period": 13,
  "matchup_weeks": 1,
@@ -3280,7 +3280,7 @@
     "away": "DAL",
     "home_name": "Canadiens",
     "away_name": "Stars",
-    "p_home": 0.488,
+    "p_home": 0.489,
     "inputs": {
      "pts": [
       9.2,
@@ -3291,7 +3291,7 @@
       0.41
      ],
      "sv": [
-      0.893,
+      0.894,
       0.901
      ],
      "b2b": [
@@ -3417,8 +3417,8 @@
      "id": 1,
      "name": "Your Mom's Aho",
      "now": 23.8,
-     "rest": 42.1,
-     "total": 65.9,
+     "rest": 41.9,
+     "total": 65.7,
      "bench_loss": 0.9
     },
     "away": {
@@ -3429,7 +3429,7 @@
      "total": 67.5,
      "bench_loss": 2.2
     },
-    "p_home": 0.443,
+    "p_home": 0.436,
     "sd": 11.1
    },
    {
@@ -3457,8 +3457,8 @@
      "id": 3,
      "name": "6 Foot Kings Only",
      "now": 44.9,
-     "rest": 50.3,
-     "total": 95.2,
+     "rest": 50.5,
+     "total": 95.4,
      "bench_loss": 0.1
     },
     "away": {
@@ -7088,72 +7088,6 @@
    "cr_season_pct": 72
   },
   {
-   "id": 4697686,
-   "name": "Jakub Dobes",
-   "team": "MTL",
-   "games": 3,
-   "games_left": 2,
-   "light": 0,
-   "light_left": 0,
-   "nights": [
-    85,
-    89,
-    90
-   ],
-   "games_next2": 6,
-   "today_start": null,
-   "pos": "G",
-   "slots": [
-    "G"
-   ],
-   "owner": "other",
-   "team_id": 1,
-   "ir": false,
-   "bench": false,
-   "injury": null,
-   "owned": 39.3,
-   "adp": 176.2,
-   "gp": 15,
-   "ppg": 2.71,
-   "cur_ppg": 1.79,
-   "last_ppg": 3.55,
-   "last_gp": 42,
-   "proj_ppg": 3.46,
-   "clears": null,
-   "dfo_out": null,
-   "proj_ppg_pre": 3.46,
-   "cr_g_nights": {
-    "89": 0.49,
-    "90": 0.68
-   },
-   "cr": 2.68,
-   "cr_fpg": 2.3,
-   "cr_season": 0.96,
-   "proj_gp": 31,
-   "cr_games": 1.17,
-   "cr_dress": null,
-   "cr_dress_next": null,
-   "sat_last": false,
-   "cr_matched": true,
-   "nhl_id": 8482487,
-   "cr_why": {
-    "exp_starts": 1.17,
-    "team_games": 2,
-    "share10": 0.4,
-    "n10": 10,
-    "own_pps": 2.59,
-    "g_season_share": 0.34,
-    "season_pps": 2.59,
-    "sched": 0.18,
-    "gs": 15,
-    "p_today": 0.0,
-    "p_today_pre": 0.0,
-    "week_scale": 0.8
-   },
-   "cr_pct": 99,
-   "cr_season_pct": 68
-  },
-  {
    "id": 3942064,
    "name": "Alexandre Carrier",
    "team": "MTL",
@@ -7901,6 +7835,72 @@
    },
    "cr_pct": 92,
    "cr_season_pct": 97
+  },
+  {
+   "id": 4697686,
+   "name": "Jakub Dobes",
+   "team": "MTL",
+   "games": 3,
+   "games_left": 2,
+   "light": 0,
+   "light_left": 0,
+   "nights": [
+    85,
+    89,
+    90
+   ],
+   "games_next2": 6,
+   "today_start": null,
+   "pos": "G",
+   "slots": [
+    "G"
+   ],
+   "owner": "other",
+   "team_id": 1,
+   "ir": false,
+   "bench": false,
+   "injury": null,
+   "owned": 39.3,
+   "adp": 176.2,
+   "gp": 15,
+   "ppg": 2.71,
+   "cur_ppg": 1.79,
+   "last_ppg": 3.55,
+   "last_gp": 42,
+   "proj_ppg": 3.46,
+   "clears": null,
+   "dfo_out": null,
+   "proj_ppg_pre": 3.46,
+   "cr_g_nights": {
+    "89": 0.49,
+    "90": 0.61
+   },
+   "cr": 2.53,
+   "cr_fpg": 2.3,
+   "cr_season": 0.96,
+   "proj_gp": 31,
+   "cr_games": 1.1,
+   "cr_dress": null,
+   "cr_dress_next": null,
+   "sat_last": false,
+   "cr_matched": true,
+   "nhl_id": 8482487,
+   "cr_why": {
+    "exp_starts": 1.1,
+    "team_games": 2,
+    "share10": 0.4,
+    "n10": 10,
+    "own_pps": 2.59,
+    "g_season_share": 0.34,
+    "season_pps": 2.59,
+    "sched": 0.18,
+    "gs": 15,
+    "p_today": 0.0,
+    "p_today_pre": 0.0,
+    "week_scale": 0.8
+   },
+   "cr_pct": 99,
+   "cr_season_pct": 68
   },
   {
    "id": 5080156,
@@ -10860,6 +10860,71 @@
    "cr_season_pct": 35
   },
   {
+   "id": 5188437,
+   "name": "Jacob Fowler",
+   "team": "MTL",
+   "games": 3,
+   "games_left": 2,
+   "light": 0,
+   "light_left": 0,
+   "nights": [
+    85,
+    89,
+    90
+   ],
+   "games_next2": 6,
+   "today_start": null,
+   "pos": "G",
+   "slots": [
+    "G"
+   ],
+   "owner": "other",
+   "team_id": 3,
+   "ir": false,
+   "bench": false,
+   "injury": null,
+   "owned": 79.9,
+   "adp": 209.1,
+   "gp": 23,
+   "ppg": 3.61,
+   "cur_ppg": 3.77,
+   "last_ppg": 3.38,
+   "last_gp": 17,
+   "proj_ppg": null,
+   "clears": null,
+   "dfo_out": null,
+   "cr_g_nights": {
+    "89": 0.48,
+    "90": 0.35
+   },
+   "cr": 2.16,
+   "cr_fpg": 2.6,
+   "cr_season": 1.75,
+   "proj_gp": 48,
+   "cr_games": 0.83,
+   "cr_dress": null,
+   "cr_dress_next": null,
+   "sat_last": false,
+   "cr_matched": true,
+   "nhl_id": 8484170,
+   "cr_why": {
+    "exp_starts": 0.83,
+    "team_games": 2,
+    "share10": 0.6,
+    "n10": 10,
+    "own_pps": 3.52,
+    "g_season_share": 0.55,
+    "season_pps": 3.61,
+    "sched": 0.18,
+    "gs": 23,
+    "p_today": 0.0,
+    "p_today_pre": 0.0,
+    "week_scale": 0.8
+   },
+   "cr_pct": 93,
+   "cr_season_pct": 95
+  },
+  {
    "id": 5545,
    "name": "Mark Stone",
    "team": "VGK",
@@ -12949,71 +13014,6 @@
    "cr_season_pct": 39
   },
   {
-   "id": 5188437,
-   "name": "Jacob Fowler",
-   "team": "MTL",
-   "games": 3,
-   "games_left": 2,
-   "light": 0,
-   "light_left": 0,
-   "nights": [
-    85,
-    89,
-    90
-   ],
-   "games_next2": 6,
-   "today_start": null,
-   "pos": "G",
-   "slots": [
-    "G"
-   ],
-   "owner": "other",
-   "team_id": 3,
-   "ir": false,
-   "bench": false,
-   "injury": null,
-   "owned": 79.9,
-   "adp": 209.1,
-   "gp": 23,
-   "ppg": 3.61,
-   "cur_ppg": 3.77,
-   "last_ppg": 3.38,
-   "last_gp": 17,
-   "proj_ppg": null,
-   "clears": null,
-   "dfo_out": null,
-   "cr_g_nights": {
-    "89": 0.48,
-    "90": 0.28
-   },
-   "cr": 1.98,
-   "cr_fpg": 2.6,
-   "cr_season": 1.75,
-   "proj_gp": 48,
-   "cr_games": 0.76,
-   "cr_dress": null,
-   "cr_dress_next": null,
-   "sat_last": false,
-   "cr_matched": true,
-   "nhl_id": 8484170,
-   "cr_why": {
-    "exp_starts": 0.76,
-    "team_games": 2,
-    "share10": 0.6,
-    "n10": 10,
-    "own_pps": 3.52,
-    "g_season_share": 0.55,
-    "season_pps": 3.61,
-    "sched": 0.18,
-    "gs": 23,
-    "p_today": 0.0,
-    "p_today_pre": 0.0,
-    "week_scale": 0.8
-   },
-   "cr_pct": 93,
-   "cr_season_pct": 95
-  },
-  {
    "id": 3114802,
    "name": "Adrian Kempe",
    "team": "LA",
@@ -13353,89 +13353,6 @@
    "cr_season_pct": 88
   },
   {
-   "id": 5216918,
-   "name": "Cole Hutson",
-   "team": "WSH",
-   "games": 2,
-   "games_left": 1,
-   "light": 1,
-   "light_left": 0,
-   "nights": [
-    84,
-    89
-   ],
-   "games_next2": 8,
-   "today_start": null,
-   "pos": "D",
-   "slots": [
-    "D"
-   ],
-   "owner": "other",
-   "team_id": 7,
-   "ir": false,
-   "bench": false,
-   "injury": null,
-   "owned": 86.7,
-   "adp": 152.0,
-   "gp": 34,
-   "ppg": 2.01,
-   "cur_ppg": 2.26,
-   "last_ppg": 1.63,
-   "last_gp": 14,
-   "proj_ppg": null,
-   "clears": null,
-   "dfo_src": "Last Game (2026-12-21)",
-   "dfo_out": false,
-   "cr": 1.97,
-   "cr_fpg": 2.01,
-   "cr_season": 1.73,
-   "proj_gp": 78,
-   "cr_games": 0.98,
-   "cr_dress": 0.98,
-   "cr_dress_next": 0.98,
-   "sat_last": false,
-   "cr_matched": true,
-   "nhl_id": 8484873,
-   "cr_why": {
-    "toi5": 20.79,
-    "toi": 19.87,
-    "pp5": 3.27,
-    "sog": 2.5,
-    "blk": 0.62,
-    "gp": 34,
-    "last_fpg": 1.63,
-    "xfp": {
-     "gp": 34,
-     "fpg": 2.26,
-     "xfpg": 1.82,
-     "luck": "hot"
-    },
-    "season_fpg": 2.03,
-    "opp_last": {
-     "ga": -0.012,
-     "move": -0.001
-    },
-    "boost_week": -0.39,
-    "season_pts": 1.97,
-    "boost_dress": 0.88,
-    "boost_fpg": 1.78,
-    "age_adj": 0.04,
-    "season_range": [
-     1.3,
-     2.28
-    ],
-    "exp": "rookie",
-    "sched_sk": 0.015,
-    "drift": -0.009,
-    "missing_regs_pp": -0.003,
-    "lineup_slack": -0.4,
-    "missing_regs": -0.03,
-    "week_slack": -0.3
-   },
-   "cr_pct": 85,
-   "cr_season_pct": 92
-  },
-  {
    "id": 4392765,
    "name": "Michael DiPietro",
    "team": "BOS",
@@ -13581,6 +13498,89 @@
    },
    "cr_pct": 80,
    "cr_season_pct": 87
+  },
+  {
+   "id": 5216918,
+   "name": "Cole Hutson",
+   "team": "WSH",
+   "games": 2,
+   "games_left": 1,
+   "light": 1,
+   "light_left": 0,
+   "nights": [
+    84,
+    89
+   ],
+   "games_next2": 8,
+   "today_start": null,
+   "pos": "D",
+   "slots": [
+    "D"
+   ],
+   "owner": "other",
+   "team_id": 7,
+   "ir": false,
+   "bench": false,
+   "injury": null,
+   "owned": 86.7,
+   "adp": 152.0,
+   "gp": 34,
+   "ppg": 2.01,
+   "cur_ppg": 2.26,
+   "last_ppg": 1.63,
+   "last_gp": 14,
+   "proj_ppg": null,
+   "clears": null,
+   "dfo_src": "Last Game (2026-12-21)",
+   "dfo_out": false,
+   "cr": 1.96,
+   "cr_fpg": 2.0,
+   "cr_season": 1.73,
+   "proj_gp": 78,
+   "cr_games": 0.98,
+   "cr_dress": 0.98,
+   "cr_dress_next": 0.98,
+   "sat_last": false,
+   "cr_matched": true,
+   "nhl_id": 8484873,
+   "cr_why": {
+    "toi5": 20.79,
+    "toi": 19.87,
+    "pp5": 3.27,
+    "sog": 2.5,
+    "blk": 0.62,
+    "gp": 34,
+    "last_fpg": 1.63,
+    "xfp": {
+     "gp": 34,
+     "fpg": 2.26,
+     "xfpg": 1.82,
+     "luck": "hot"
+    },
+    "season_fpg": 2.03,
+    "opp_last": {
+     "ga": -0.012,
+     "move": -0.001
+    },
+    "boost_week": -0.39,
+    "season_pts": 1.97,
+    "boost_dress": 0.88,
+    "boost_fpg": 1.78,
+    "age_adj": 0.04,
+    "season_range": [
+     1.3,
+     2.28
+    ],
+    "exp": "rookie",
+    "sched_sk": 0.015,
+    "drift": -0.009,
+    "missing_regs_pp": -0.003,
+    "lineup_slack": -0.4,
+    "missing_regs": -0.03,
+    "week_slack": -0.3
+   },
+   "cr_pct": 85,
+   "cr_season_pct": 92
   },
   {
    "id": 2590852,
@@ -43832,7 +43832,7 @@
     "89": 0.28
    },
    "cr": 0.84,
-   "cr_fpg": 3.07,
+   "cr_fpg": 3.06,
    "cr_season": 1.37,
    "proj_gp": 35,
    "cr_games": 0.28,
