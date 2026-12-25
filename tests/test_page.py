@@ -2284,6 +2284,20 @@ def test_predicted_winners_shows_last_weeks_record_until_this_weeks_first_result
     ctx.close()
 
 
+def test_matchup_without_a_chance_shows_no_pick(browser, server, data):
+    """An outage run with nights left has no matchup chance (handoff 991): the card shows dashes, no pick chip, and says why."""
+    d = with_winners(data)
+    d["winners"]["matchups"][0]["p_home"] = None
+    ctx, page, errors = open_page(browser, server, d)
+    page.click("#tab-win")
+    cards = page.locator("#fantasy .matchup")
+    blank = next(cards.nth(i) for i in range(cards.count()) if "no win chance" in cards.nth(i).inner_text())
+    assert blank.locator(".chip").count() == 0 and blank.locator(".wpct").all_inner_texts() == ["–", "–"]
+    assert sum(cards.nth(i).locator(".chip").count() for i in range(cards.count())) == 1  # the other matchup keeps its pick
+    assert errors == []
+    ctx.close()
+
+
 def test_predicted_winners_before_the_first_run(browser, server, data):
     """Data from before the tab shipped has no winners: the tab says when they come, with no error."""
     d = json.loads(json.dumps(data))

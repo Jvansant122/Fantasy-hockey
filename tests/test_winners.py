@@ -1,6 +1,7 @@
 """The Predicted winners tab's model (scripts/winners.py, findings 450-451)."""
 from datetime import datetime, timezone
 
+import check_data
 import winners
 
 
@@ -301,3 +302,16 @@ def test_matchup_rest_gives_up_half_the_lineup_loss_per_open_night(monkeypatch):
     assert late["home"]["bench_loss"] == 2.0
     monkeypatch.setattr(winners, "LINEUP_LOSS_K", 0.0)
     assert run("2026-10-14T20:00:00Z", {"1": 2.0})["home"]["rest"] == base["home"]["rest"]
+
+
+def test_unrated_run_gives_no_matchup_chance_while_nights_remain():
+    """With no Week ratings (an outage run) a matchup has no spread; points so far alone would read as a sure 100% / 0%
+    while nights are still to play, so it gets no chance; once no nights remain the leader is the winner (handoff 991)."""
+    bare = lambda i, tid, nights: {"id": i, "name": f"P{i}", "pos": "C", "team_id": tid, "nights": nights, "injury": "ACTIVE"}
+    players = [bare(i, 1, [16, 17]) for i in range(3)] + [bare(100 + i, 2, [17]) for i in range(3)]
+    sched = [{"matchupPeriodId": 3, "home": {"teamId": 1, "totalPointsLive": 40.0}, "away": {"teamId": 2, "totalPointsLive": 30.0}}]
+    run = lambda sp: winners.fantasy_matchups(sched, 3, players, {1: "Mess", 2: "Other"}, sp, list(range(14, 21)), "2026-10-14T20:00:00Z")[0]
+    open_m = run(16)
+    assert open_m["sd"] == 0 and open_m["p_home"] is None
+    assert check_data.winners_problems({"games": [], "record": {}, "matchups": [open_m]}) == []
+    assert run(18)["p_home"] == 1.0  # no game nights left after 17: points so far decide it
