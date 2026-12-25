@@ -114,7 +114,7 @@ def winners_problems(w):
     elif games and all(g["p_home"] is None for g in games if not g["started"]) and any(not g["started"] for g in games):
         out.append("no NHL game still to come has a predicted winner")
     if [m for m in ms if not (isinstance(m.get("home"), dict) and isinstance(m.get("away"), dict)
-                              and SIDE_FIELDS <= set(m["home"]) and SIDE_FIELDS <= set(m["away"]) and 0 <= m.get("p_home", -1) <= 1)]:
+                              and SIDE_FIELDS <= set(m["home"]) and SIDE_FIELDS <= set(m["away"]) and (m.get("p_home", -1) is None or 0 <= m.get("p_home", -1) <= 1))]:
         out.append("a fantasy matchup is missing fields or its win chance is outside 0-1")
     return out
 

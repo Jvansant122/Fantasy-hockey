@@ -1698,13 +1698,16 @@ function renderWinners() {
     : "League matchups weren't available in this update.";
   const mine = m => state.team !== "" && [m.home.id, m.away.id].map(String).includes(state.team);
   $("fantasy").innerHTML = [...ms].sort((a, b) => mine(b) - mine(a)).map(m => {
-    const homePick = m.p_home >= 0.5;
+    // no chance when the run has no Week ratings but nights are left (handoff 991): projected points only, no pick
+    const q = m.p_home, homePick = q != null && q >= 0.5, awayPick = q != null && !homePick;
     // the pick chip sits outside the name, so a long name's ellipsis can't hide it (handoff 481)
     const side = (t, q, pick) => `<div class="side${pick ? " pick" : ""}"><span class="tm">${esc(t.name)}</span>${pick ? '<span class="chip">pick</span>' : ""}`
-      + `<span class="pts" title="projected final points">${fmt(t.total)} pts</span><span class="wpct">${pct(q)}</span></div>`;
-    return `<div class="game matchup${mine(m) ? " mine" : ""}">${side(m.home, m.p_home, homePick)}`
-      + `<div class="bar"><i style="width:${Math.round(100 * m.p_home)}%"></i></div>${side(m.away, other(m.p_home), !homePick)}`
-      + `<div class="meta"><span>So far ${fmt(m.home.now)}-${fmt(m.away.now)}</span><span>projected rest ${fmt(m.home.rest)}-${fmt(m.away.rest)} (top team first)</span></div></div>`;
+      + `<span class="pts" title="projected final points">${fmt(t.total)} pts</span><span class="wpct">${q == null ? "–" : pct(q)}</span></div>`;
+    return `<div class="game matchup${mine(m) ? " mine" : ""}">${side(m.home, q, homePick)}`
+      + `<div class="bar"><i style="width:${q == null ? 0 : Math.round(100 * q)}%"></i></div>${side(m.away, q == null ? null : other(q), awayPick)}`
+      + `<div class="meta"><span>So far ${fmt(m.home.now)}-${fmt(m.away.now)}</span>${q == null
+        ? "<span>no win chance: this update has no Claude Ratings for the rest of the week</span>"
+        : `<span>projected rest ${fmt(m.home.rest)}-${fmt(m.away.rest)} (top team first)</span>`}</div></div>`;
   }).join("");
 }
 

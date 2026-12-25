@@ -390,8 +390,15 @@ def fantasy_matchups(schedule, period, players, team_names, today_sp, sps, now_i
         h, a = sides
         sd = MATCHUP_SD_SCALE * math.sqrt(h["var"] + a["var"])
         diff = h["total"] - a["total"]
-        p = _phi(diff / sd) if sd > 0 else (1.0 if diff > 0 else 0.0 if diff < 0 else 0.5)
+        if sd > 0:
+            p = _phi(diff / sd)
+        elif open_nights:
+            # nights still to play but no spread: the run has no Week ratings (an outage), so points so far alone would
+            # show a sure 100% / 0% (two of four such calls lost on Dec 17, findings 5895); no chance instead (handoff 991)
+            p = None
+        else:
+            p = 1.0 if diff > 0 else 0.0 if diff < 0 else 0.5
         for s in sides:
             s.pop("var")
-        out.append({"home": h, "away": a, "p_home": round(p, 3), "sd": round(sd, 1)})
+        out.append({"home": h, "away": a, "p_home": None if p is None else round(p, 3), "sd": round(sd, 1)})
     return out
