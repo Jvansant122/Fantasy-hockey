@@ -1,5 +1,5 @@
 {
-"fetched": "2026-12-26T11:11Z",
+"fetched": "2026-12-26T14:11Z",
 "general": {},
 "goalie-start": {},
 "injuries": {
@@ -2410,6 +2410,17 @@
 "season": false,
 "surgery": false,
 "ts": "2026-12-17T03:16:26"
+},
+"8480014": {
+"indefinite": false,
+"nf": [
+"ir",
+"out"
+],
+"season": false,
+"surgery": false,
+"tl": 4.4,
+"ts": "2026-12-26T12:48:00"
 },
 "8480015": {
 "indefinite": false,
@@ -4859,10 +4870,12 @@
 },
 "n:nico daws:WPG": {
 "indefinite": false,
-"nf": [],
+"nf": [
+"ir"
+],
 "season": false,
 "surgery": false,
-"ts": "2026-12-22T14:56:37"
+"ts": "2026-12-26T12:44:22"
 },
 "n:pyotr kochetkov:CAR": {
 "day": "wednesday",
@@ -9312,6 +9325,16 @@
 "ts": "2026-12-17T03:16:26"
 }
 ],
+"8480014": [
+{
+"cat": "inj",
+"f": [
+"out"
+],
+"tl": 4.4,
+"ts": "2026-12-26T12:48:00"
+}
+],
 "8480015": [
 {
 "cat": "inj",
@@ -9714,11 +9737,6 @@
 }
 ],
 "8480192": [
-{
-"cat": "inj",
-"f": [],
-"ts": "2026-11-11T14:02:21"
-},
 {
 "cat": "inj",
 "f": [
@@ -14437,6 +14455,11 @@
 "cat": "inj",
 "f": [],
 "ts": "2026-12-22T14:56:37"
+},
+{
+"cat": "inj",
+"f": [],
+"ts": "2026-12-26T12:44:22"
 }
 ],
 "n:oscar fisker mlgaard:SEA": [
