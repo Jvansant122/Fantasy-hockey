@@ -4690,6 +4690,15 @@ def test_day_to_day_by_news_age_and_flag_age(monkeypatch, tmp_path):
     assert rate(monkeypatch, tmp_path, p(), fake=fake())["Auston Matthews"]["cr_dress_next"] >= 0.65
     monkeypatch.setattr(rating, "dtd_flag_days", lambda today: {101: 1})
     assert "dtd_age" not in rate(monkeypatch, tmp_path, p(), fake=fake())["Auston Matthews"]["cr_why"]
+    # a flag that aged only over days his team didn't play (a long break) gets no floor (handoff 992)
+    assert rating.dtd_team_played({"2026-12-22", "2026-12-20"}, date(2026, 12, 26), 2) is False
+    assert rating.dtd_team_played({"2026-12-22"}, date(2026, 12, 26), 4) is True  # tagged by the 22nd: sat that game
+    assert rating.dtd_team_played(None, date(2026, 12, 26), 2) is False
+    monkeypatch.setattr(rating, "dtd_flag_days", lambda today: {101: 2})
+    monkeypatch.setattr(rating, "DTD_NEXT_LOGIT", 0.0)
+    monkeypatch.setattr(rating, "dtd_team_played", lambda *a: False)
+    idle = rate(monkeypatch, tmp_path, p(), fake=fake())["Auston Matthews"]
+    assert "dtd_age" not in idle["cr_why"] and idle["cr_dress_next"] < 0.65
 
 
 def test_goalie_week_fixes(monkeypatch, tmp_path):

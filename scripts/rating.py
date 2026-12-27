@@ -3929,6 +3929,14 @@ def dtd_flag_days(today):
     return out
 
 
+def dtd_team_played(team_days, today, flag_days):
+    """His team played on or after the day the day-to-day flag was first on the day's first run (today - flag_days): only a
+    flag that sat through a team game is "likely back". Flags aged over idle days alone (the Christmas break) dressed 6 of
+    25 against 43 of 99 (handoff 992, findings 5911, 5919, 5926)."""
+    first = (today - timedelta(days=flag_days)).isoformat()
+    return any(d[:10] >= first for d in team_days or ())
+
+
 def dtd_item_hours(dfo_news, pid, start, last_start):
     """Hours from his latest Daily Faceoff injury item to his next puck (`start`), when the item is newer than his last
     game (`last_start`), else None (handoff 881)."""
@@ -5136,7 +5144,8 @@ def add_ratings(players, espn_season, today, monday, starters=(), odds=None, inj
                     dress_next = per_game[0]
                     dtd_age = {"h": round(age_h), "cap": age_cap}
                 elif sat_last and dtd_days.get(p["id"], 0) >= DTD_OLD_FLAG_DAYS and wk_why in ([], ["day-to-day"]) \
-                        and per_game[0] < DTD_OLD_FLAG_FLOOR:  # day-to-day for days, sat the last game: likely back (881)
+                        and per_game[0] < DTD_OLD_FLAG_FLOOR \
+                        and dtd_team_played(team_dates.get(team), today, dtd_days[p["id"]]):  # day-to-day for days, sat the last game: likely back (881)
                     per_game = [DTD_OLD_FLAG_FLOOR] + per_game[1:]
                     dress_next, dtd_z = per_game[0], 0.0
                     news_floor = DTD_OLD_FLAG_FLOOR
