@@ -119,6 +119,12 @@ DTD_DAY_BEFORE_HOUR = 12
 # and in both halves; left out of fresh named lines 37 rows shown 3.3, 3 dressed, worse floored, so exempt; DFO "out" news
 # 19 rows shown .6, 8 dressed, kept in; .2 66.6, .3 67.1)
 DTD_NEXT_FLOOR = 0.25
+# from LATE_LINES_HOUR_ET on, an untagged skater whose game today is still to start, in a named source's fresh Daily Faceoff
+# lines (not a "Last Game" copy): next game at least LATE_LINES_FLOOR, whatever sat_last or the 844 depth bands say; left out
+# of them: at most LATE_LINES_CAP, in place of 974's .35 and 942's .15 (handoff 993, findings 5987; build re-measure on every
+# main run Dec 1-28 with a team game still ahead, outcome rosterSpots: runs from 1 PM ET 7,795 rows, Brier 103.8 -> 82.8,
+# better every hour and both halves of the month; the 12:40 PM runs got worse, 36.0 -> 41.6, so they are left alone)
+LATE_LINES_HOUR_ET, LATE_LINES_FLOOR, LATE_LINES_CAP = 13, 0.95, 0.10
 IR_OUT_OF_REPORTER_LINES_TOMORROW = 0.6  # 949: IR, team idle today, out of a reporter's lines for tomorrow (findings 4967: 13.69 shown, 5 dressed)
 REG_OUT_OF_REPORTER_LINES_TOMORROW = 0.5  # 951: healthy, played last game, team idle today, out of a reporter's lines for tomorrow (findings 4969)
 IN_REPORTER_LINES_TOMORROW_FLOOR = 0.9  # 953: healthy, team idle today, in a reporter's lines for tomorrow (findings 4973: 35 rows under .9, 28.15 shown, 33 dressed)
@@ -5706,6 +5712,21 @@ def add_ratings(players, espn_season, today, monday, starters=(), odds=None, inj
             continue
         lift_next(p, q, DTD_NEXT_FLOOR)
         w["dtd_floor"] = round(DTD_NEXT_FLOOR - q, 2)
+    late_lines = now_utc.astimezone(ET).hour >= LATE_LINES_HOUR_ET
+    for p in players:  # handoff 993: the day's named lines decide tonight for untagged skaters, last of all
+        w, q = p.get("cr_why"), p.get("cr_dress_next")
+        if not late_lines or p["pos"] == "G" or p.get("injury") or q is None or q <= 0.001 or w is None \
+                or p.get("dfo_out") not in (True, False) or not p.get("dfo_src") or p["dfo_src"].startswith("Last Game") \
+                or not p.get("today_start") or game_started(p) or w.get("line_change") \
+                or today.isoformat() not in sched.get(ESPN_TO_NHL.get(p["team"], p["team"]), []):
+            continue
+        if p["dfo_out"]:
+            nxt = min(q, LATE_LINES_CAP)
+        else:
+            nxt = max(q, min(next_caps.get(p.get("nhl_id"), 1.0), LATE_LINES_FLOOR))
+        if abs(nxt - q) > 0.001:
+            lift_next(p, q, nxt)
+            w["late_lines"] = round(nxt - q, 2)
 
     # no NHL match (on no current NHL roster, no NHL game this season), no ESPN games this season or last and no projection:
     # retired and minor-league names ESPN still lists with a team (Gorges, Suter, Fleury) aren't rated on its games (handoff 453)
