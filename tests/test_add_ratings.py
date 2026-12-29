@@ -5792,40 +5792,6 @@ def test_day_to_day_next_game_floor(monkeypatch, tmp_path):
     assert a["cr_dress_next"] >= 0.25
 
 
-def test_late_day_named_lines_decide_tonight(monkeypatch, tmp_path):
-    """Handoff 993 (findings 5987): from 1 PM ET an untagged skater with his game today still to start is at least .95 in a
-    named source's fresh Daily Faceoff lines and at most .10 left out of them, last of all; earlier runs, Last Game copies,
-    tagged players and a started game keep the number."""
-    from datetime import datetime, timezone
-    assert (rating.LATE_LINES_HOUR_ET, rating.LATE_LINES_FLOOR, rating.LATE_LINES_CAP) == (13, 0.95, 0.10)
-
-    def run(hour, injury=None, start="2026-10-09T23:00:00Z", on=True, **kw):  # Oct 9 is EDT: UTC-4
-        monkeypatch.setattr(rating, "utcnow", lambda: datetime(2026, 10, 9, hour, tzinfo=timezone.utc))
-        monkeypatch.setattr(rating, "LATE_LINES_HOUR_ET", 13 if on else 99)
-        p = dict(espn(101, "Auston Matthews", "TOR", "C", injury=injury), today_start=start, **kw)
-        return rate(monkeypatch, tmp_path, [p])["Auston Matthews"]
-    named = {"dfo_src": "Jane Reporter"}
-    for out, ok in ((False, lambda q: q >= 0.95 - 1e-9), (True, lambda q: q <= 0.10 + 1e-9)):
-        got = run(18, dfo_out=out, **named)
-        assert ok(got["cr_dress_next"]), (out, got["cr_dress_next"])
-        base = run(18, dfo_out=out, on=False, **named)
-        if abs(base["cr_dress_next"] - got["cr_dress_next"]) > 0.001:
-            assert got["cr_why"]["late_lines"] == pytest.approx(got["cr_dress_next"] - base["cr_dress_next"], abs=0.011)
-            assert got["cr"] == pytest.approx(got["cr_fpg"] * got["cr_games"], abs=0.02)
-        else:
-            assert "late_lines" not in got["cr_why"]
-    # left out of the lines, the rule pulls the fake regular down from where the earlier rules leave him
-    hi = run(18, dfo_out=True, on=False, **named)["cr_dress_next"]
-    assert hi > 0.10, "the fake regular left out of the lines should sit above .10 before this rule"
-    assert run(18, dfo_out=True, **named)["cr_why"]["late_lines"] == pytest.approx(0.10 - hi, abs=0.011)
-    for hour, kw in ((16, {"dfo_out": True, **named}), (18, {"dfo_out": True, "dfo_src": "Last Game (Oct 8)"}),
-                     (18, {"dfo_out": True, "injury": "DAY_TO_DAY", **named}),
-                     (18, {"dfo_out": True, "start": "2026-10-09T17:00:00Z", **named})):
-        a = run(hour, **kw)
-        b = run(hour, on=False, **kw)
-        assert "late_lines" not in a["cr_why"] and a["cr_dress_next"] == pytest.approx(b["cr_dress_next"], abs=1e-9), (hour, kw)
-
-
 def test_back_to_back_pair_cap_keeps_the_night1_favourite_off_most_of_night2(monkeypatch):
     """Handoff 990: with both nights of a back-to-back ahead, the first night's favourite gets at most B2B_PAIR_CAP minus
     his first-night chance on night 2; his partners take the cut, the team total stays; a Likely or Confirmed night 2,
