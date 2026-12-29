@@ -4,7 +4,7 @@
  "first_start": "2026-12-30T00:00:00Z",
  "stats_missing": 0,
  "g_unlisted": {},
- "updated_utc": "2026-12-29T19:48:30Z",
+ "updated_utc": "2026-12-29T19:48:12Z",
  "team": "New York Mess",
  "matchup_period": 14,
  "matchup_weeks": 1,
@@ -2404,7 +2404,7 @@
     "p_home": 0.62,
     "inputs": {
      "pts": [
-      8.73,
+      8.75,
       7.37
      ],
      "gd": [
@@ -2427,7 +2427,7 @@
     "state": "FUT",
     "started": false,
     "p_line": 0.583,
-    "p_model": 0.655
+    "p_model": 0.656
    },
    {
     "date": "2026-12-29",
@@ -2474,7 +2474,7 @@
     "p_home": 0.339,
     "inputs": {
      "pts": [
-      8.18,
+      8.19,
       10.43
      ],
      "gd": [
@@ -2982,11 +2982,11 @@
     "away": "PIT",
     "home_name": "Senators",
     "away_name": "Penguins",
-    "p_home": 0.634,
+    "p_home": 0.633,
     "inputs": {
      "pts": [
       8.72,
-      8.18
+      8.19
      ],
      "gd": [
       0.37,
@@ -3147,11 +3147,11 @@
     "away": "NYR",
     "home_name": "Stars",
     "away_name": "Rangers",
-    "p_home": 0.524,
+    "p_home": 0.523,
     "inputs": {
      "pts": [
       7.01,
-      8.73
+      8.75
      ],
      "gd": [
       0.38,
@@ -3315,7 +3315,7 @@
     "p_home": 0.321,
     "inputs": {
      "pts": [
-      8.18,
+      8.19,
       9.34
      ],
      "gd": [
@@ -3810,7 +3810,7 @@
     "p_home": 0.486,
     "inputs": {
      "pts": [
-      8.18,
+      8.19,
       9.88
      ],
      "gd": [
@@ -3840,10 +3840,10 @@
     "away": "CBJ",
     "home_name": "Rangers",
     "away_name": "Blue Jackets",
-    "p_home": 0.671,
+    "p_home": 0.672,
     "inputs": {
      "pts": [
-      8.73,
+      8.75,
       7.52
      ],
      "gd": [
@@ -6824,7 +6824,7 @@
    "nhl_id": 8477933,
    "cr_why": {
     "toi5": 21.19,
-    "toi": 20.36,
+    "toi": 20.35,
     "pp5": 6.16,
     "sog": 2.85,
     "blk": 0.38,
@@ -6844,7 +6844,7 @@
     "boost_week": -0.11,
     "season_pts": 2.22,
     "boost_dress": 0.9,
-    "boost_fpg": 2.29,
+    "boost_fpg": 2.28,
     "espn_blend": 0.07,
     "espn_proj": 2.43,
     "season_range": [
@@ -8389,7 +8389,7 @@
    "nhl_id": 8477495,
    "cr_why": {
     "toi5": 24.74,
-    "toi": 24.47,
+    "toi": 24.46,
     "pp5": 5.86,
     "sog": 2.26,
     "blk": 1.41,
@@ -8518,93 +8518,6 @@
    "cr_season_pct": 76
   },
   {
-   "id": 3041970,
-   "name": "Aleksander Barkov",
-   "team": "FLA",
-   "games": 4,
-   "games_left": 3,
-   "light": 2,
-   "light_left": 2,
-   "nights": [
-    91,
-    93,
-    95,
-    96
-   ],
-   "games_next2": 6,
-   "today_start": null,
-   "pos": "C",
-   "slots": [
-    "C",
-    "F"
-   ],
-   "owner": "other",
-   "team_id": 13,
-   "ir": false,
-   "bench": false,
-   "injury": null,
-   "owned": 80.4,
-   "adp": 183.4,
-   "gp": 17,
-   "ppg": 1.96,
-   "cur_ppg": 1.73,
-   "last_ppg": null,
-   "last_gp": 0,
-   "proj_ppg": 2.2,
-   "clears": null,
-   "dfo_src": "Last Game (2026-12-28)",
-   "dfo_out": false,
-   "proj_ppg_pre": 2.23,
-   "cr": 6.37,
-   "cr_fpg": 2.18,
-   "cr_season": 1.73,
-   "proj_gp": 55,
-   "cr_games": 2.92,
-   "cr_dress": 0.97,
-   "cr_dress_next": 0.98,
-   "sat_last": false,
-   "cr_matched": true,
-   "nhl_id": 8477493,
-   "cr_why": {
-    "toi5": 20.49,
-    "toi": 19.45,
-    "pp5": 5.92,
-    "sog": 2.0,
-    "blk": 0.35,
-    "gp": 17,
-    "last_fpg": 2.35,
-    "xfp": {
-     "gp": 17,
-     "fpg": 1.73,
-     "xfpg": 1.87
-    },
-    "last_season": "2024-25",
-    "season_fpg": 2.07,
-    "opp_last": {
-     "ga": -0.004,
-     "move": -0.0
-    },
-    "boost_week": -0.19,
-    "season_pts": 2.04,
-    "boost_dress": 0.81,
-    "boost_fpg": 1.95,
-    "espn_blend": 0.11,
-    "espn_proj": 2.23,
-    "season_range": [
-     1.16,
-     2.23
-    ],
-    "sched_sk": 0.027,
-    "drift": 0.003,
-    "missing_regs_pp": -0.007,
-    "lineup_slack": 0.6,
-    "missing_regs": -0.06,
-    "week_slack": 0.1
-   },
-   "cr_pct": 92,
-   "cr_season_pct": 86
-  },
-  {
    "id": 4587909,
    "name": "Joel Hofer",
    "team": "STL",
@@ -8681,6 +8594,93 @@
    },
    "cr_pct": 98,
    "cr_season_pct": 100
+  },
+  {
+   "id": 3041970,
+   "name": "Aleksander Barkov",
+   "team": "FLA",
+   "games": 4,
+   "games_left": 3,
+   "light": 2,
+   "light_left": 2,
+   "nights": [
+    91,
+    93,
+    95,
+    96
+   ],
+   "games_next2": 6,
+   "today_start": null,
+   "pos": "C",
+   "slots": [
+    "C",
+    "F"
+   ],
+   "owner": "other",
+   "team_id": 13,
+   "ir": false,
+   "bench": false,
+   "injury": null,
+   "owned": 80.4,
+   "adp": 183.4,
+   "gp": 17,
+   "ppg": 1.96,
+   "cur_ppg": 1.73,
+   "last_ppg": null,
+   "last_gp": 0,
+   "proj_ppg": 2.2,
+   "clears": null,
+   "dfo_src": "Last Game (2026-12-28)",
+   "dfo_out": false,
+   "proj_ppg_pre": 2.23,
+   "cr": 6.34,
+   "cr_fpg": 2.17,
+   "cr_season": 1.73,
+   "proj_gp": 55,
+   "cr_games": 2.92,
+   "cr_dress": 0.97,
+   "cr_dress_next": 0.98,
+   "sat_last": false,
+   "cr_matched": true,
+   "nhl_id": 8477493,
+   "cr_why": {
+    "toi5": 20.49,
+    "toi": 19.41,
+    "pp5": 5.92,
+    "sog": 2.0,
+    "blk": 0.35,
+    "gp": 17,
+    "last_fpg": 2.35,
+    "xfp": {
+     "gp": 17,
+     "fpg": 1.73,
+     "xfpg": 1.87
+    },
+    "last_season": "2024-25",
+    "season_fpg": 2.07,
+    "opp_last": {
+     "ga": -0.004,
+     "move": -0.0
+    },
+    "boost_week": -0.19,
+    "season_pts": 2.04,
+    "boost_dress": 0.81,
+    "boost_fpg": 1.95,
+    "espn_blend": 0.11,
+    "espn_proj": 2.23,
+    "season_range": [
+     1.16,
+     2.23
+    ],
+    "sched_sk": 0.027,
+    "drift": 0.003,
+    "missing_regs_pp": -0.007,
+    "lineup_slack": 0.6,
+    "missing_regs": -0.06,
+    "week_slack": 0.1
+   },
+   "cr_pct": 92,
+   "cr_season_pct": 86
   },
   {
    "id": 4697386,
@@ -21595,7 +21595,7 @@
     "reg_next": 0.02
    },
    "cr_pct": 73,
-   "cr_season_pct": 57
+   "cr_season_pct": 56
   },
   {
    "id": 3042109,
@@ -22226,7 +22226,7 @@
    "nhl_id": 8482113,
    "cr_why": {
     "toi5": 15.77,
-    "toi": 17.12,
+    "toi": 17.13,
     "pp5": 1.59,
     "sog": 2.42,
     "blk": 0.61,
@@ -25352,7 +25352,7 @@
     "week_slack": -0.1
    },
    "cr_pct": 68,
-   "cr_season_pct": 57
+   "cr_season_pct": 56
   },
   {
    "id": 4874734,
@@ -28293,7 +28293,7 @@
     "week_slack": -0.1
    },
    "cr_pct": 59,
-   "cr_season_pct": 57
+   "cr_season_pct": 56
   },
   {
    "id": 3652964,
@@ -29811,7 +29811,7 @@
    "proj_ppg_pre": 1.29,
    "cr": 3.76,
    "cr_fpg": 1.27,
-   "cr_season": 1.11,
+   "cr_season": 1.12,
    "proj_gp": 79,
    "cr_games": 2.96,
    "cr_dress": 0.99,
@@ -29821,7 +29821,7 @@
    "nhl_id": 8478055,
    "cr_why": {
     "toi5": 21.39,
-    "toi": 21.58,
+    "toi": 21.6,
     "pp5": 0.88,
     "sog": 1.63,
     "blk": 1.08,
@@ -29844,8 +29844,8 @@
     "espn_blend": 0.06,
     "espn_proj": 1.29,
     "season_range": [
-     0.64,
-     1.49
+     0.65,
+     1.5
     ],
     "drift": -0.006,
     "missing_regs_pp": -0.005,
@@ -32531,7 +32531,7 @@
    "nhl_id": 8480185,
    "cr_why": {
     "toi5": 14.31,
-    "toi": 15.94,
+    "toi": 15.96,
     "pp5": 0.23,
     "sog": 1.03,
     "blk": 0.74,
@@ -36803,7 +36803,7 @@
    "nhl_id": 8478859,
    "cr_why": {
     "toi5": 19.93,
-    "toi": 19.98,
+    "toi": 19.96,
     "pp5": 0.3,
     "sog": 1.08,
     "blk": 0.87,
@@ -43172,99 +43172,6 @@
    "cr_season_pct": 22
   },
   {
-   "id": 4697405,
-   "name": "Hendrix Lapierre",
-   "team": "PIT",
-   "games": 4,
-   "games_left": 4,
-   "light": 2,
-   "light_left": 2,
-   "nights": [
-    92,
-    94,
-    95,
-    97
-   ],
-   "games_next2": 5,
-   "today_start": "2026-12-30T00:00:00Z",
-   "pos": "C",
-   "slots": [
-    "C",
-    "F"
-   ],
-   "owner": "freeagent",
-   "team_id": null,
-   "ir": false,
-   "bench": false,
-   "injury": null,
-   "owned": 0.3,
-   "adp": 229.8,
-   "gp": 31,
-   "ppg": 0.86,
-   "cur_ppg": 1.06,
-   "last_ppg": 0.56,
-   "last_gp": 74,
-   "proj_ppg": null,
-   "clears": null,
-   "dfo_src": "Pens Inside Scoop",
-   "dfo_out": true,
-   "cr": 2.61,
-   "cr_fpg": 0.93,
-   "cr_season": 0.72,
-   "proj_gp": 66,
-   "cr_games": 2.81,
-   "cr_dress": 0.7,
-   "cr_dress_next": 0.35,
-   "sat_last": false,
-   "cr_matched": true,
-   "nhl_id": 8482148,
-   "cr_why": {
-    "toi5": 12.72,
-    "toi": 12.65,
-    "pp5": 1.73,
-    "sog": 1.06,
-    "blk": 0.45,
-    "gp": 31,
-    "last_fpg": 0.56,
-    "xfp": {
-     "gp": 31,
-     "fpg": 1.06,
-     "xfpg": 0.94
-    },
-    "season_fpg": 0.97,
-    "opp_last": {
-     "ga": -0.027,
-     "move": -0.001
-    },
-    "toi_rank": "other",
-    "boost_week": 0.2,
-    "form": {
-     "shift": -0.07,
-     "why": [
-      "blowout"
-     ]
-    },
-    "season_pts": 0.96,
-    "boost_dress": 0.7,
-    "boost_fpg": 0.94,
-    "season_range": [
-     0.36,
-     1.11
-    ],
-    "line": {
-     "win_prob": 0.34,
-     "m": 0.99,
-     "pps": 0.93
-    },
-    "sched_sk": -0.011,
-    "drift": 0.003,
-    "lineup_slack": -0.1,
-    "week_slack": 0.1
-   },
-   "cr_pct": 34,
-   "cr_season_pct": 21
-  },
-  {
    "id": 5080227,
    "name": "Ryan Greene",
    "team": "CHI",
@@ -43790,7 +43697,7 @@
     "missing_regs": -0.05,
     "week_slack": -0.2
    },
-   "cr_pct": 32,
+   "cr_pct": 33,
    "cr_season_pct": 23
   },
   {
@@ -44648,7 +44555,7 @@
     "missing_regs": -0.06,
     "week_slack": -0.1
    },
-   "cr_pct": 30,
+   "cr_pct": 31,
    "cr_season_pct": 17
   },
   {
@@ -45440,6 +45347,100 @@
    },
    "cr_pct": 29,
    "cr_season_pct": 25
+  },
+  {
+   "id": 4697405,
+   "name": "Hendrix Lapierre",
+   "team": "PIT",
+   "games": 4,
+   "games_left": 4,
+   "light": 2,
+   "light_left": 2,
+   "nights": [
+    92,
+    94,
+    95,
+    97
+   ],
+   "games_next2": 5,
+   "today_start": "2026-12-30T00:00:00Z",
+   "pos": "C",
+   "slots": [
+    "C",
+    "F"
+   ],
+   "owner": "freeagent",
+   "team_id": null,
+   "ir": false,
+   "bench": false,
+   "injury": null,
+   "owned": 0.3,
+   "adp": 229.8,
+   "gp": 31,
+   "ppg": 0.86,
+   "cur_ppg": 1.06,
+   "last_ppg": 0.56,
+   "last_gp": 74,
+   "proj_ppg": null,
+   "clears": null,
+   "dfo_src": "Pens Inside Scoop",
+   "dfo_out": true,
+   "cr": 2.38,
+   "cr_fpg": 0.93,
+   "cr_season": 0.72,
+   "proj_gp": 66,
+   "cr_games": 2.56,
+   "cr_dress": 0.64,
+   "cr_dress_next": 0.1,
+   "sat_last": false,
+   "cr_matched": true,
+   "nhl_id": 8482148,
+   "cr_why": {
+    "toi5": 12.72,
+    "toi": 12.65,
+    "pp5": 1.73,
+    "sog": 1.06,
+    "blk": 0.45,
+    "gp": 31,
+    "last_fpg": 0.56,
+    "xfp": {
+     "gp": 31,
+     "fpg": 1.06,
+     "xfpg": 0.94
+    },
+    "season_fpg": 0.97,
+    "opp_last": {
+     "ga": -0.027,
+     "move": -0.001
+    },
+    "toi_rank": "other",
+    "boost_week": 0.2,
+    "form": {
+     "shift": -0.07,
+     "why": [
+      "blowout"
+     ]
+    },
+    "season_pts": 0.96,
+    "boost_dress": 0.7,
+    "boost_fpg": 0.94,
+    "season_range": [
+     0.36,
+     1.11
+    ],
+    "line": {
+     "win_prob": 0.34,
+     "m": 0.99,
+     "pps": 0.93
+    },
+    "sched_sk": -0.011,
+    "drift": 0.003,
+    "lineup_slack": -0.1,
+    "week_slack": 0.1,
+    "late_lines": -0.25
+   },
+   "cr_pct": 29,
+   "cr_season_pct": 21
   },
   {
    "id": 4233868,
@@ -47474,6 +47475,98 @@
    "cr_season_pct": 39
   },
   {
+   "id": 4996099,
+   "name": "Max Sasson",
+   "team": "NYR",
+   "games": 3,
+   "games_left": 3,
+   "light": 1,
+   "light_left": 1,
+   "nights": [
+    92,
+    94,
+    97
+   ],
+   "games_next2": 7,
+   "today_start": "2026-12-30T00:00:00Z",
+   "pos": "C",
+   "slots": [
+    "C",
+    "F"
+   ],
+   "owner": "freeagent",
+   "team_id": null,
+   "ir": false,
+   "bench": false,
+   "injury": null,
+   "owned": 0.2,
+   "adp": 230.0,
+   "gp": 40,
+   "ppg": 0.94,
+   "cur_ppg": 0.97,
+   "last_ppg": 0.9,
+   "last_gp": 66,
+   "proj_ppg": null,
+   "clears": null,
+   "dfo_src": "Vince Mercogliano",
+   "dfo_out": false,
+   "cr": 2.17,
+   "cr_fpg": 0.82,
+   "cr_season": 0.54,
+   "proj_gp": 69,
+   "cr_games": 2.65,
+   "cr_dress": 0.88,
+   "cr_dress_next": 0.95,
+   "sat_last": true,
+   "cr_matched": true,
+   "nhl_id": 8484136,
+   "cr_why": {
+    "toi5": 11.16,
+    "toi": 12.04,
+    "pp5": 0.33,
+    "sog": 1.07,
+    "blk": 0.82,
+    "gp": 40,
+    "last_fpg": 0.9,
+    "xfp": {
+     "gp": 40,
+     "fpg": 0.97,
+     "xfpg": 1.0
+    },
+    "season_fpg": 0.81,
+    "opp_last": {
+     "ga": -0.037,
+     "move": -0.002
+    },
+    "later_floor": true,
+    "boost_week": 0.2,
+    "season_pts": 0.83,
+    "boost_dress": 0.74,
+    "boost_fpg": 0.87,
+    "season_range": [
+     0.18,
+     0.93
+    ],
+    "rust": {
+     "m": 0.93,
+     "fpg": 0.83,
+     "back": true
+    },
+    "line": {
+     "win_prob": 0.58,
+     "m": 1.005,
+     "pps": 0.82
+    },
+    "sched_sk": 0.007,
+    "drift": 0.003,
+    "lineup_slack": -0.7,
+    "week_slack": -0.4,
+    "late_lines": 0.05
+   },
+   "cr_pct": 25,
+   "cr_season_pct": 13
+  },
+  {
    "id": 3904186,
    "name": "Rasmus Andersson",
    "team": "VGK",
@@ -47822,97 +47915,6 @@
    },
    "cr_pct": 25,
    "cr_season_pct": 29
-  },
-  {
-   "id": 4996099,
-   "name": "Max Sasson",
-   "team": "NYR",
-   "games": 3,
-   "games_left": 3,
-   "light": 1,
-   "light_left": 1,
-   "nights": [
-    92,
-    94,
-    97
-   ],
-   "games_next2": 7,
-   "today_start": "2026-12-30T00:00:00Z",
-   "pos": "C",
-   "slots": [
-    "C",
-    "F"
-   ],
-   "owner": "freeagent",
-   "team_id": null,
-   "ir": false,
-   "bench": false,
-   "injury": null,
-   "owned": 0.2,
-   "adp": 230.0,
-   "gp": 40,
-   "ppg": 0.94,
-   "cur_ppg": 0.97,
-   "last_ppg": 0.9,
-   "last_gp": 66,
-   "proj_ppg": null,
-   "clears": null,
-   "dfo_src": "Vince Mercogliano",
-   "dfo_out": false,
-   "cr": 2.13,
-   "cr_fpg": 0.82,
-   "cr_season": 0.54,
-   "proj_gp": 69,
-   "cr_games": 2.6,
-   "cr_dress": 0.87,
-   "cr_dress_next": 0.9,
-   "sat_last": true,
-   "cr_matched": true,
-   "nhl_id": 8484136,
-   "cr_why": {
-    "toi5": 11.16,
-    "toi": 12.04,
-    "pp5": 0.33,
-    "sog": 1.07,
-    "blk": 0.82,
-    "gp": 40,
-    "last_fpg": 0.9,
-    "xfp": {
-     "gp": 40,
-     "fpg": 0.97,
-     "xfpg": 1.0
-    },
-    "season_fpg": 0.81,
-    "opp_last": {
-     "ga": -0.037,
-     "move": -0.002
-    },
-    "later_floor": true,
-    "boost_week": 0.2,
-    "season_pts": 0.83,
-    "boost_dress": 0.74,
-    "boost_fpg": 0.87,
-    "season_range": [
-     0.18,
-     0.93
-    ],
-    "rust": {
-     "m": 0.93,
-     "fpg": 0.83,
-     "back": true
-    },
-    "line": {
-     "win_prob": 0.58,
-     "m": 1.005,
-     "pps": 0.82
-    },
-    "sched_sk": 0.007,
-    "drift": 0.003,
-    "lineup_slack": -0.7,
-    "week_slack": -0.4
-   },
-   "cr_pct": 25,
-   "cr_season_pct": 13
   },
   {
    "id": 3096186,
@@ -49328,102 +49330,6 @@
    "cr_season_pct": 34
   },
   {
-   "id": 4755729,
-   "name": "Ben Meyers",
-   "team": "SEA",
-   "games": 4,
-   "games_left": 4,
-   "light": 2,
-   "light_left": 2,
-   "nights": [
-    92,
-    93,
-    96,
-    97
-   ],
-   "games_next2": 6,
-   "today_start": "2026-12-30T00:00:00Z",
-   "pos": "C",
-   "slots": [
-    "C",
-    "F"
-   ],
-   "owner": "freeagent",
-   "team_id": null,
-   "ir": false,
-   "bench": false,
-   "injury": null,
-   "owned": 0.2,
-   "adp": 230.0,
-   "gp": 34,
-   "ppg": 0.85,
-   "cur_ppg": 0.89,
-   "last_ppg": 0.79,
-   "last_gp": 52,
-   "proj_ppg": null,
-   "clears": null,
-   "dfo_src": "Sound of Hockey",
-   "dfo_out": true,
-   "cr": 1.89,
-   "cr_fpg": 0.74,
-   "cr_season": 0.59,
-   "proj_gp": 72,
-   "cr_games": 2.56,
-   "cr_dress": 0.64,
-   "cr_dress_next": 0.25,
-   "sat_last": false,
-   "cr_matched": true,
-   "nhl_id": 8483570,
-   "cr_why": {
-    "toi5": 11.49,
-    "toi": 12.21,
-    "pp5": 0.0,
-    "sog": 0.79,
-    "blk": 0.59,
-    "gp": 34,
-    "last_fpg": 0.8,
-    "xfp": {
-     "gp": 34,
-     "fpg": 0.89,
-     "xfpg": 0.81
-    },
-    "season_fpg": 0.7,
-    "opp_last": {
-     "ga": 0.079,
-     "move": 0.004
-    },
-    "toi_rank": "lowest",
-    "st_role": "pk",
-    "boost_week": 0.62,
-    "boost_week_move": 0.08,
-    "form": {
-     "shift": -0.03,
-     "why": [
-      "slump"
-     ]
-    },
-    "season_pts": 0.74,
-    "boost_dress": 0.79,
-    "boost_fpg": 0.84,
-    "season_range": [
-     0.23,
-     0.98
-    ],
-    "line": {
-     "win_prob": 0.45,
-     "m": 0.997,
-     "pps": 0.73
-    },
-    "sched_sk": 0.01,
-    "drift": 0.003,
-    "lineup_slack": 0.5,
-    "week_slack": -0.2,
-    "displaced": "Mackie Samoskevich"
-   },
-   "cr_pct": 22,
-   "cr_season_pct": 15
-  },
-  {
    "id": 4712036,
    "name": "Jeremy Swayman",
    "team": "BOS",
@@ -49576,7 +49482,7 @@
     "lineup_slack": 0.6,
     "week_slack": 0.8
    },
-   "cr_pct": 21,
+   "cr_pct": 22,
    "cr_season_pct": 25
   },
   {
@@ -49673,6 +49579,103 @@
    },
    "cr_pct": 21,
    "cr_season_pct": 13
+  },
+  {
+   "id": 4755729,
+   "name": "Ben Meyers",
+   "team": "SEA",
+   "games": 4,
+   "games_left": 4,
+   "light": 2,
+   "light_left": 2,
+   "nights": [
+    92,
+    93,
+    96,
+    97
+   ],
+   "games_next2": 6,
+   "today_start": "2026-12-30T00:00:00Z",
+   "pos": "C",
+   "slots": [
+    "C",
+    "F"
+   ],
+   "owner": "freeagent",
+   "team_id": null,
+   "ir": false,
+   "bench": false,
+   "injury": null,
+   "owned": 0.2,
+   "adp": 230.0,
+   "gp": 34,
+   "ppg": 0.85,
+   "cur_ppg": 0.89,
+   "last_ppg": 0.79,
+   "last_gp": 52,
+   "proj_ppg": null,
+   "clears": null,
+   "dfo_src": "Sound of Hockey",
+   "dfo_out": true,
+   "cr": 1.78,
+   "cr_fpg": 0.74,
+   "cr_season": 0.59,
+   "proj_gp": 72,
+   "cr_games": 2.41,
+   "cr_dress": 0.6,
+   "cr_dress_next": 0.1,
+   "sat_last": false,
+   "cr_matched": true,
+   "nhl_id": 8483570,
+   "cr_why": {
+    "toi5": 11.49,
+    "toi": 12.21,
+    "pp5": 0.0,
+    "sog": 0.79,
+    "blk": 0.59,
+    "gp": 34,
+    "last_fpg": 0.8,
+    "xfp": {
+     "gp": 34,
+     "fpg": 0.89,
+     "xfpg": 0.81
+    },
+    "season_fpg": 0.7,
+    "opp_last": {
+     "ga": 0.079,
+     "move": 0.004
+    },
+    "toi_rank": "lowest",
+    "st_role": "pk",
+    "boost_week": 0.62,
+    "boost_week_move": 0.08,
+    "form": {
+     "shift": -0.03,
+     "why": [
+      "slump"
+     ]
+    },
+    "season_pts": 0.74,
+    "boost_dress": 0.79,
+    "boost_fpg": 0.84,
+    "season_range": [
+     0.23,
+     0.98
+    ],
+    "line": {
+     "win_prob": 0.45,
+     "m": 0.997,
+     "pps": 0.73
+    },
+    "sched_sk": 0.01,
+    "drift": 0.003,
+    "lineup_slack": 0.5,
+    "week_slack": -0.2,
+    "displaced": "Mackie Samoskevich",
+    "late_lines": -0.15
+   },
+   "cr_pct": 21,
+   "cr_season_pct": 15
   },
   {
    "id": 2976850,
@@ -51711,100 +51714,6 @@
    "cr_season_pct": 41
   },
   {
-   "id": 3149619,
-   "name": "Andrew Mangiapane",
-   "team": "CHI",
-   "games": 3,
-   "games_left": 3,
-   "light": 1,
-   "light_left": 1,
-   "nights": [
-    92,
-    95,
-    96
-   ],
-   "games_next2": 7,
-   "today_start": "2026-12-30T00:00:00Z",
-   "pos": "RW",
-   "slots": [
-    "F",
-    "RW"
-   ],
-   "owner": "freeagent",
-   "team_id": null,
-   "ir": false,
-   "bench": false,
-   "injury": null,
-   "owned": 0.2,
-   "adp": 230.7,
-   "gp": 23,
-   "ppg": 0.95,
-   "cur_ppg": 1.05,
-   "last_ppg": 0.81,
-   "last_gp": 62,
-   "proj_ppg": null,
-   "clears": null,
-   "dfo_src": "Ben Pope",
-   "dfo_out": true,
-   "cr": 1.17,
-   "cr_fpg": 0.85,
-   "cr_season": 0.58,
-   "proj_gp": 53,
-   "cr_games": 1.38,
-   "cr_dress": 0.46,
-   "cr_dress_next": 0.15,
-   "sat_last": true,
-   "cr_matched": true,
-   "nhl_id": 8478233,
-   "cr_why": {
-    "toi5": 13.61,
-    "toi": 12.43,
-    "pp5": 1.55,
-    "sog": 0.96,
-    "blk": 0.7,
-    "gp": 23,
-    "last_fpg": 0.81,
-    "xfp": {
-     "gp": 23,
-     "fpg": 1.05,
-     "xfpg": 1.0
-    },
-    "season_fpg": 0.92,
-    "opp_last": {
-     "ga": -0.05,
-     "move": -0.003
-    },
-    "pp_scratch": true,
-    "scratch_absent": true,
-    "one_out": "hurt",
-    "boost_week": 0.73,
-    "boost_week_move": 0.17,
-    "season_pts": 0.91,
-    "boost_dress": 0.58,
-    "boost_fpg": 0.91,
-    "season_range": [
-     0.22,
-     0.97
-    ],
-    "rust": {
-     "m": 0.93,
-     "fpg": 0.87,
-     "back": true
-    },
-    "line": {
-     "win_prob": 0.38,
-     "m": 0.993,
-     "pps": 0.86
-    },
-    "sched_sk": -0.019,
-    "drift": 0.003,
-    "lineup_slack": 0.0,
-    "week_slack": 1.3
-   },
-   "cr_pct": 18,
-   "cr_season_pct": 14
-  },
-  {
    "id": 4233875,
    "name": "Jason Robertson",
    "team": "DAL",
@@ -51906,6 +51815,101 @@
    },
    "cr_pct": 18,
    "cr_season_pct": 92
+  },
+  {
+   "id": 3149619,
+   "name": "Andrew Mangiapane",
+   "team": "CHI",
+   "games": 3,
+   "games_left": 3,
+   "light": 1,
+   "light_left": 1,
+   "nights": [
+    92,
+    95,
+    96
+   ],
+   "games_next2": 7,
+   "today_start": "2026-12-30T00:00:00Z",
+   "pos": "RW",
+   "slots": [
+    "F",
+    "RW"
+   ],
+   "owner": "freeagent",
+   "team_id": null,
+   "ir": false,
+   "bench": false,
+   "injury": null,
+   "owned": 0.2,
+   "adp": 230.7,
+   "gp": 23,
+   "ppg": 0.95,
+   "cur_ppg": 1.05,
+   "last_ppg": 0.81,
+   "last_gp": 62,
+   "proj_ppg": null,
+   "clears": null,
+   "dfo_src": "Ben Pope",
+   "dfo_out": true,
+   "cr": 1.13,
+   "cr_fpg": 0.85,
+   "cr_season": 0.58,
+   "proj_gp": 53,
+   "cr_games": 1.33,
+   "cr_dress": 0.44,
+   "cr_dress_next": 0.1,
+   "sat_last": true,
+   "cr_matched": true,
+   "nhl_id": 8478233,
+   "cr_why": {
+    "toi5": 13.61,
+    "toi": 12.43,
+    "pp5": 1.55,
+    "sog": 0.96,
+    "blk": 0.7,
+    "gp": 23,
+    "last_fpg": 0.81,
+    "xfp": {
+     "gp": 23,
+     "fpg": 1.05,
+     "xfpg": 1.0
+    },
+    "season_fpg": 0.92,
+    "opp_last": {
+     "ga": -0.05,
+     "move": -0.003
+    },
+    "pp_scratch": true,
+    "scratch_absent": true,
+    "one_out": "hurt",
+    "boost_week": 0.73,
+    "boost_week_move": 0.17,
+    "season_pts": 0.91,
+    "boost_dress": 0.58,
+    "boost_fpg": 0.91,
+    "season_range": [
+     0.22,
+     0.97
+    ],
+    "rust": {
+     "m": 0.93,
+     "fpg": 0.87,
+     "back": true
+    },
+    "line": {
+     "win_prob": 0.38,
+     "m": 0.993,
+     "pps": 0.86
+    },
+    "sched_sk": -0.019,
+    "drift": 0.003,
+    "lineup_slack": 0.0,
+    "week_slack": 1.3,
+    "late_lines": -0.05
+   },
+   "cr_pct": 18,
+   "cr_season_pct": 14
   },
   {
    "id": 4341584,
@@ -54027,102 +54031,8 @@
     "lineup_slack": 0.8,
     "week_slack": 0.7
    },
-   "cr_pct": 15,
+   "cr_pct": 16,
    "cr_season_pct": 19
-  },
-  {
-   "id": 4697820,
-   "name": "Matt Rempe",
-   "team": "NYR",
-   "games": 3,
-   "games_left": 3,
-   "light": 1,
-   "light_left": 1,
-   "nights": [
-    92,
-    94,
-    97
-   ],
-   "games_next2": 7,
-   "today_start": "2026-12-30T00:00:00Z",
-   "pos": "RW",
-   "slots": [
-    "F",
-    "RW"
-   ],
-   "owner": "freeagent",
-   "team_id": null,
-   "ir": false,
-   "bench": false,
-   "injury": null,
-   "owned": 0.7,
-   "adp": 229.5,
-   "gp": 18,
-   "ppg": 0.63,
-   "cur_ppg": 0.68,
-   "last_ppg": 0.58,
-   "last_gp": 26,
-   "proj_ppg": null,
-   "clears": null,
-   "dfo_src": "Vince Mercogliano",
-   "dfo_out": true,
-   "cr": 0.66,
-   "cr_fpg": 0.77,
-   "cr_season": 0.27,
-   "proj_gp": 34,
-   "cr_games": 0.86,
-   "cr_dress": 0.29,
-   "cr_dress_next": 0.24,
-   "sat_last": false,
-   "cr_matched": true,
-   "nhl_id": 8482460,
-   "cr_why": {
-    "toi5": 7.31,
-    "toi": 7.66,
-    "pp5": 0.0,
-    "sog": 0.39,
-    "blk": 0.39,
-    "gp": 18,
-    "last_fpg": 0.58,
-    "xfp": {
-     "gp": 18,
-     "fpg": 0.68,
-     "xfpg": 0.87,
-     "luck": "cold"
-    },
-    "season_fpg": 0.77,
-    "opp_last": {
-     "ga": -0.037,
-     "move": -0.002
-    },
-    "toi_rank": "lowest",
-    "st_role": "none",
-    "boost_week": 0.13,
-    "form": {
-     "shift": -0.02,
-     "why": [
-      "depth_f"
-     ]
-    },
-    "season_pts": 0.77,
-    "boost_dress": 0.44,
-    "boost_fpg": 0.77,
-    "season_range": [
-     0.0,
-     0.66
-    ],
-    "line": {
-     "win_prob": 0.58,
-     "m": 1.005,
-     "pps": 0.77
-    },
-    "sched_sk": 0.007,
-    "drift": 0.003,
-    "lineup_slack": -0.7,
-    "week_slack": -0.4
-   },
-   "cr_pct": 15,
-   "cr_season_pct": 6
   },
   {
    "id": 4064781,
@@ -54702,7 +54612,7 @@
     "lineup_slack": 0.5,
     "week_slack": 2.2
    },
-   "cr_pct": 14,
+   "cr_pct": 15,
    "cr_season_pct": 12
   },
   {
@@ -55159,6 +55069,101 @@
    },
    "cr_pct": 14,
    "cr_season_pct": 19
+  },
+  {
+   "id": 4697820,
+   "name": "Matt Rempe",
+   "team": "NYR",
+   "games": 3,
+   "games_left": 3,
+   "light": 1,
+   "light_left": 1,
+   "nights": [
+    92,
+    94,
+    97
+   ],
+   "games_next2": 7,
+   "today_start": "2026-12-30T00:00:00Z",
+   "pos": "RW",
+   "slots": [
+    "F",
+    "RW"
+   ],
+   "owner": "freeagent",
+   "team_id": null,
+   "ir": false,
+   "bench": false,
+   "injury": null,
+   "owned": 0.7,
+   "adp": 229.5,
+   "gp": 18,
+   "ppg": 0.63,
+   "cur_ppg": 0.68,
+   "last_ppg": 0.58,
+   "last_gp": 26,
+   "proj_ppg": null,
+   "clears": null,
+   "dfo_src": "Vince Mercogliano",
+   "dfo_out": true,
+   "cr": 0.55,
+   "cr_fpg": 0.77,
+   "cr_season": 0.27,
+   "proj_gp": 34,
+   "cr_games": 0.72,
+   "cr_dress": 0.24,
+   "cr_dress_next": 0.1,
+   "sat_last": false,
+   "cr_matched": true,
+   "nhl_id": 8482460,
+   "cr_why": {
+    "toi5": 7.31,
+    "toi": 7.66,
+    "pp5": 0.0,
+    "sog": 0.39,
+    "blk": 0.39,
+    "gp": 18,
+    "last_fpg": 0.58,
+    "xfp": {
+     "gp": 18,
+     "fpg": 0.68,
+     "xfpg": 0.87,
+     "luck": "cold"
+    },
+    "season_fpg": 0.77,
+    "opp_last": {
+     "ga": -0.037,
+     "move": -0.002
+    },
+    "toi_rank": "lowest",
+    "st_role": "none",
+    "boost_week": 0.13,
+    "form": {
+     "shift": -0.02,
+     "why": [
+      "depth_f"
+     ]
+    },
+    "season_pts": 0.77,
+    "boost_dress": 0.44,
+    "boost_fpg": 0.77,
+    "season_range": [
+     0.0,
+     0.66
+    ],
+    "line": {
+     "win_prob": 0.58,
+     "m": 1.005,
+     "pps": 0.77
+    },
+    "sched_sk": 0.007,
+    "drift": 0.003,
+    "lineup_slack": -0.7,
+    "week_slack": -0.4,
+    "late_lines": -0.14
+   },
+   "cr_pct": 14,
+   "cr_season_pct": 6
   },
   {
    "id": 2273,
