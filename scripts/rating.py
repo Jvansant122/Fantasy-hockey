@@ -399,6 +399,12 @@ NIGHT2_CAP_RESTED = 0.95
 # 27.5 vs 16 started the same day, 34.3 vs 28 the day before, 37.5 vs 23 two days before; night-2 Brier sums -7.6%, -1.2%,
 # -4.5%, 5 of 6 halves better (1.0, 1.05 and 1.2 each worse at one lead). One goalie starts both nights 8.5-10.8% of the time.
 B2B_PAIR_CAP = 1.1
+# night 2 of a back-to-back, a run before DFO_MORNING_HOUR ET: Daily Faceoff's unconfirmed pick (not Confirmed or Likely) who
+# also started the team's game the day before gets at most B2B_REPEAT_PICK_CAP tonight, the cut to his partners by their
+# chances, after 976 and 990 (handoff 995, findings 6005). Build re-measure on every main run 1-8 AM ET Oct 16-Dec 29, all
+# the team's goalies scored: 110 rows shown 16.9 vs 6 started (every one shown .45+ but Skinner .64 and Varlamov .56 sat),
+# Brier 27.24 -> 25.62, both halves (14.38 -> 13.70, 12.86 -> 11.92); .2 25.30 but .4 better on Nov 23+
+B2B_REPEAT_PICK_CAP = 0.30
 # any game Daily Faceoff hasn't tagged him Confirmed or Likely for (no pick, a plain pick of him, a pick of his partner): his
 # start chance at most this, the cut to the team's other goalies in proportion (handoff 944, findings 4960: Nov 1-19 live
 # untagged .75+ calls 383.2 shown vs 354 started, tagged 168.6 vs 170; Brier sums improve at the day-ahead, 6 AM, 9 AM and
@@ -3830,6 +3836,11 @@ def goalie_starts(model, team, goalies, starts_by_team, prev_starts, game_dates,
             if f1 in q and q[f1] > lim:
                 cut, rest = q[f1] - lim, sum(v for g, v in q.items() if g != f1)
                 q = {g: lim if g == f1 else v + cut * (v / rest if rest else 1 / (len(q) - 1)) for g, v in q.items()}
+        if dfo_pick and len(dfo_pick) > 3 and dfo_pick[3] and d == today.isoformat() and d not in confirmed and lk is None \
+                and dfo_pick[0] in q and q[dfo_pick[0]] > B2B_REPEAT_PICK_CAP and len(q) > 1:  # handoff 995
+            g0 = dfo_pick[0]
+            cut, rest = q[g0] - B2B_REPEAT_PICK_CAP, sum(v for g, v in q.items() if g != g0)
+            q = {g: B2B_REPEAT_PICK_CAP if g == g0 else v + cut * (v / rest if rest else 1 / (len(q) - 1)) for g, v in q.items()}
         if d in confirmed:
             p = q = {gid: float(gid == confirmed[d]) for gid in cands}
             if confirmed[d] == shift_gid:  # confirmed back in net: his last result no longer says anything
@@ -4500,7 +4511,10 @@ def add_ratings(players, espn_season, today, monday, starters=(), odds=None, inj
                 m = round(m * math.exp(-DFO_MORNING_PICK_LOGIT if prev_start == who else DFO_MORNING_PICK_LOGIT), 2)
             elif et_hour < DFO_CHANGE_PICK_UNTIL and prev_start is not None and prev_start != who:  # handoffs 977, 978
                 m = round(m * math.exp(DFO_MORNING_PICK_LOGIT), 2)
-            dfo_pick[team] = (who, m, hours >= DFO_PICK_ODDS[0][0])  # 8 h+ out (handoff 925)
+            last = (starts_by_team.get(team) or [(None, None)])[-1]
+            repeat_b2b = et_hour < DFO_MORNING_HOUR and last[1] == who and last[0] is not None \
+                and str(last[0])[:10] == (today - timedelta(days=1)).isoformat()  # handoff 995
+            dfo_pick[team] = (who, m, hours >= DFO_PICK_ODDS[0][0], repeat_b2b)  # 8 h+ out (handoff 925)
     goalie_dfo, goalie_dfo_day = goalie_dfo_cuts(dfo_news, rosters, goalie_dates, confirmed, today)
     goalie_exp, goalie_today, goalie_season, goalie_nights = {}, {}, {}, {}
     lines = line_win_probs(odds, today)

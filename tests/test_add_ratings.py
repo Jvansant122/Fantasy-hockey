@@ -5009,6 +5009,41 @@ def test_unconfirmed_backup_pick_gets_bigger_push_early(monkeypatch, tmp_path):
 
 
 @pytest.mark.usefixtures("whole_goalie_nights")
+def test_morning_night2_repeat_pick_capped(monkeypatch, tmp_path):
+    """Handoff 995: before 8 AM ET on night 2 of a back-to-back, Daily Faceoff's unconfirmed pick who also started the
+    team's game the day before is at most B2B_REPEAT_PICK_CAP tonight, the cut to his partner; a change pick, a later run
+    and a Confirmed pick keep their numbers."""
+    from datetime import datetime, timezone
+    assert rating.B2B_REPEAT_PICK_CAP == 0.30
+    for k in ("UNTAGGED_START_CAP", "UNTAGGED_ONE_DAY_OFF_CAP", "NIGHT2_CAP", "NIGHT2_CAP_RESTED", "B2B_PAIR_CAP"):
+        monkeypatch.setattr(rating, k, 9.0)
+    monkeypatch.setattr(rating, "dfo_pick_is_backup", lambda who, roster, seq: False)
+    monkeypatch.setattr(rating, "DFO_PICK_ODDS", ((8, 2000.0), (0, 2000.0)))  # past the fake's own night-2 rest, so the cap bites
+    day = date(2026, 10, 8)  # the fake league's last game is Oct 7: a game Oct 8 makes tonight night 2
+    monkeypatch.setitem(globals(), "WEEK", ["2026-10-05", "2026-10-07", "2026-10-08", "2026-10-09", "2026-10-11"])
+    starts = {"2026-10-08": "2026-10-08T23:00:00Z", "2026-10-09": "2026-10-09T23:00:00Z"}
+
+    def go(goalie, hour, cap, status="Unconfirmed"):
+        monkeypatch.setattr(rating, "B2B_REPEAT_PICK_CAP", cap)
+        monkeypatch.setattr(rating.requests, "Session", lambda: FakeSession(starts=starts))
+        monkeypatch.setattr(rating, "INJURY_LOG", tmp_path / f"log_{goalie}_{hour}_{cap}_{status}.jsonl")
+        monkeypatch.setattr(rating, "utcnow", lambda: datetime(2026, 10, 8, hour, tzinfo=timezone.utc))
+        players = [espn(111, "Joseph Woll", "TOR", "G"), espn(112, "Anthony Stolarz", "TOR", "G")]
+        games = [{"team": "TOR", "goalie": goalie, "status": status}]
+        rating.add_ratings(players, 2027, day, MONDAY, [{"date": "2026-10-08", "games": games}])
+        return {p["name"]: p["cr_why"] for p in players}
+    last = "Joseph Woll" if (len(PAST) - 1) % 2 == 0 else "Anthony Stolarz"  # goalie_row: Woll starts the even games
+    other = ({"Joseph Woll", "Anthony Stolarz"} - {last}).pop()
+    off, on = go(last, 10, 1.0), go(last, 10, 0.30)  # 6 AM EDT
+    assert off[last]["p_today"] > 0.30, "the fake repeat pick should sit above the cap before it"
+    assert on[last]["p_today"] == pytest.approx(0.30, abs=0.011)
+    assert on[other]["p_today"] == pytest.approx(off[other]["p_today"] + off[last]["p_today"] - 0.30, abs=0.02)
+    for args in ((other, 10), (last, 14), (last, 10, "Confirmed")):  # change pick, 10 AM EDT, Confirmed
+        a, b = go(*args[:2], 1.0, *args[2:]), go(*args[:2], 0.30, *args[2:])
+        assert a[args[0]]["p_today"] == pytest.approx(b[args[0]]["p_today"], abs=1e-9), args
+
+
+@pytest.mark.usefixtures("whole_goalie_nights")
 def test_morning_unconfirmed_pick_repeat_weaker_change_stronger(monkeypatch, tmp_path):
     """Handoff 976: before 8 AM ET, Daily Faceoff's plain pick who started his team's last game gets his odds x e^-0.35,
     a pick of the other goalie x e^+0.35, the team's total kept. Handoffs 977/978/981: from 8 AM on only the change pick
